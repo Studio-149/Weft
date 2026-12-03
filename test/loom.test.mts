@@ -1,0 +1,75 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { WIDTH, HEIGHT, PALETTES, newComposition, restoreComposition, turn, nextThread, changePalette, weaveBitmap } from "../src/loom.ts";
+
+test("one detent adds or undoes one column, with hard canvas boundaries", () => {
+  const state = newComposition();
+  assert.equal(turn(state, -1), false);
+  for (let i = 0; i < WIDTH + 20; i += 1) turn(state, 1);
+  assert.equal(state.columns.length, WIDTH);
+  assert.equal(turn(state, 1), false);
+  for (let i = 0; i < WIDTH + 20; i += 1) turn(state, -1);
+  assert.deepEqual(state.columns, []);
+});
+
+test("new thread affects future columns; undo removes only the newest column", () => {
+  const state = newComposition();
+  turn(state, 1); nextThread(state); turn(state, 1); nextThread(state); turn(state, 1);
+  assert.deepEqual(state.columns, [0, 1, 2]);
+  turn(state, -1);
+  assert.deepEqual(state.columns, [0, 1]);
+  assert.equal(state.thread, 2);
+});
+
+test("palette wraps both ways and recolours without changing composition", () => {
+  const state = newComposition();
+  turn(state, 1); nextThread(state); turn(state, 1);
+  const before = weaveBitmap(state, false);
+  changePalette(state, -1);
+  assert.equal(state.palette, PALETTES.length - 1);
+  assert.deepEqual(state.columns, [0, 1]);
+  assert.notEqual(weaveBitmap(state, false), before);
+  changePalette(state, 1);
+  assert.equal(state.palette, 0);
+});
+
+test("bounded saved composition round-trips independently of session mode", () => {
+  const state = newComposition();
+  changePalette(state, 1); nextThread(state);
+  for (let i = 0; i < WIDTH; i += 1) turn(state, 1);
+  const restored = restoreComposition(JSON.stringify(state));
+  assert.deepEqual(restored, state);
+  assert.notEqual(restored.columns, state.columns);
+  assert.ok(JSON.stringify(state).length < 256);
+  assert.equal("automatic" in restored, false);
+});
+
+test("corrupt, unknown, oversized and out-of-range saves fall back to empty", () => {
+  const valid = newComposition();
+  const invalid = [null, "", "oops", "null", "[]", "{}", " ".repeat(1025),
+    JSON.stringify({ ...valid, version: 2 }), JSON.stringify({ ...valid, palette: -1 }),
+    JSON.stringify({ ...valid, thread: 3 }), JSON.stringify({ ...valid, columns: [0, 1, 0.5] }),
+    JSON.stringify({ ...valid, columns: ["1"] }), JSON.stringify({ ...valid, columns: Array(73).fill(0) })];
+  for (const raw of invalid) assert.deepEqual(restoreComposition(raw), valid);
+});
+
+test("every palette and mode emits a bounded, valid native XPM2 grid", () => {
+  const state = newComposition();
+  for (let i = 0; i < 40; i += 1) { nextThread(state); turn(state, 1); }
+  for (let palette = 0; palette < PALETTES.length; palette += 1) {
+    for (const menu of [false, true]) {
+      const bitmap = weaveBitmap(state, menu);
+      const lines = bitmap.split("\n");
+      assert.equal(lines[0], "! XPM2");
+      assert.equal(lines[1], `${WIDTH} ${HEIGHT} 9 1`);
+      assert.equal(lines.length, 2 + 9 + HEIGHT);
+      const keys = new Set(lines.slice(2, 11).map(line => line[0]));
+      for (const row of lines.slice(11)) {
+        assert.equal(row.length, WIDTH);
+        for (const pixel of row) assert.ok(keys.has(pixel));
+      }
+      assert.ok(bitmap.length < 1500);
+    }
+    changePalette(state, 1);
+  }
+});

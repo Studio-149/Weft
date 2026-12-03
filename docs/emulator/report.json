@@ -1,0 +1,553 @@
+{
+  "checkedAt": "2026-12-03T23:22:42.074Z",
+  "node": "24.22.3",
+  "nodeMajor": 24,
+  "emulatorRepository": "https://github.com/busy-app/busybar-emulator.git",
+  "emulatorRelease": "v0.1.0-beta.8",
+  "emulatorRevision": "dc97750700d5a8921d7b34a598b786bbd9381139",
+  "firmware": "1.5.1",
+  "apiVersion": "27.16.0",
+  "minimumAppApiVersion": "27.16.0",
+  "cli": "0.6.0",
+  "busyLib": "0.21.1",
+  "typescript": "6.0.3",
+  "vite": "8.1.4",
+  "installedVersions": {
+    "@busy-app/cli": "0.6.0",
+    "@busy-app/busy-lib": "0.21.1",
+    "typescript": "6.0.3",
+    "vite": "8.1.4"
+  },
+  "checks": [
+    {
+      "name": "launch: app is running cleanly",
+      "passed": true
+    },
+    {
+      "name": "Clockwise wheel changes the palette menu",
+      "passed": true
+    },
+    {
+      "name": "Counterclockwise wheel restores the previous menu selection",
+      "passed": true
+    },
+    {
+      "name": "OK opens the loom",
+      "passed": true
+    },
+    {
+      "name": "Clockwise wheel draws visible weave",
+      "passed": true
+    },
+    {
+      "name": "Twelve clockwise detents persist exactly twelve first-thread columns",
+      "passed": true
+    },
+    {
+      "name": "OK changes the selected thread",
+      "passed": true
+    },
+    {
+      "name": "Weaving with the next thread changes the canvas",
+      "passed": true
+    },
+    {
+      "name": "Eight further detents persist exactly twenty columns with the selected thread",
+      "passed": true
+    },
+    {
+      "name": "Counterclockwise wheel removes visible weave",
+      "passed": true
+    },
+    {
+      "name": "Three counterclockwise detents persist exactly seventeen columns",
+      "passed": true
+    },
+    {
+      "name": "Start enables automatic weaving",
+      "passed": true
+    },
+    {
+      "name": "Start pauses automatic weaving",
+      "passed": true
+    },
+    {
+      "name": "Automatic weaving saves additional columns using the current thread",
+      "passed": true
+    },
+    {
+      "name": "Back returns to the palette menu",
+      "passed": true
+    },
+    {
+      "name": "back-to-menu: app is running cleanly",
+      "passed": true
+    },
+    {
+      "name": "back-exit: app exited cleanly",
+      "passed": true
+    },
+    {
+      "name": "relaunch: app is running cleanly",
+      "passed": true
+    },
+    {
+      "name": "Relaunch restores the saved canvas and thread",
+      "passed": true
+    },
+    {
+      "name": "Restored weaving stays paused",
+      "passed": true
+    },
+    {
+      "name": "restored-back-exit: app exited cleanly",
+      "passed": true
+    }
+  ],
+  "screenshots": {
+    "01-menu": {
+      "front": {
+        "file": "01-menu-front.png",
+        "width": 72,
+        "height": 16,
+        "bytes": 243,
+        "sha256": "5cdb90d8472ef682e3370c731f87b12d77bf120c631eed322098b1cf99f65b83",
+        "catalog": {
+          "verdict": "pass"
+        }
+      },
+      "back": {
+        "file": "01-menu-back.png",
+        "width": 160,
+        "height": 80,
+        "bytes": 460,
+        "sha256": "900f425154cdc452d68943f372303e2ec19519af1be04a4abaafe54d093c4c32",
+        "catalog": {
+          "verdict": "pass"
+        }
+      }
+    },
+    "02-empty-loom": {
+      "front": {
+        "file": "02-empty-loom-front.png",
+        "width": 72,
+        "height": 16,
+        "bytes": 109,
+        "sha256": "949f75f7cae6f9510dabe8a1f74cf4d57c9f9727f49ebe1c62befc7f97c74800",
+        "catalog": {
+          "verdict": "pass"
+        }
+      },
+      "back": {
+        "file": "02-empty-loom-back.png",
+        "width": 160,
+        "height": 80,
+        "bytes": 528,
+        "sha256": "7e4c77c0b90bbce604a9fdbbc0a5ed670e2cd898309a9f91e7943dfc7b6e1359",
+        "catalog": {
+          "verdict": "pass"
+        }
+      }
+    },
+    "03-weave": {
+      "front": {
+        "file": "03-weave-front.png",
+        "width": 72,
+        "height": 16,
+        "bytes": 135,
+        "sha256": "b56d0d0a4119922f0a3156b00ef5ee072213575ee8e04056dac48dc5b1d72216",
+        "catalog": {
+          "verdict": "pass"
+        }
+      },
+      "back": {
+        "file": "03-weave-back.png",
+        "width": 160,
+        "height": 80,
+        "bytes": 532,
+        "sha256": "4d582ab2238a1ec9845833da367472d3297af072a5795d84d811f024c735c13f",
+        "catalog": {
+          "verdict": "pass"
+        }
+      }
+    },
+    "04-second-thread": {
+      "front": {
+        "file": "04-second-thread-front.png",
+        "width": 72,
+        "height": 16,
+        "bytes": 154,
+        "sha256": "e66bbc415bcfc278d9cf1d0d9a6d2818700766d0b91c74f6cd68444eb7c1b1c6",
+        "catalog": {
+          "verdict": "pass"
+        }
+      },
+      "back": {
+        "file": "04-second-thread-back.png",
+        "width": 160,
+        "height": 80,
+        "bytes": 542,
+        "sha256": "5eb59128ca612b36a9fdfacec706d95f43ac729bd4195c43fd6491f103e6d107",
+        "catalog": {
+          "verdict": "pass"
+        }
+      }
+    },
+    "05-undo": {
+      "front": {
+        "file": "05-undo-front.png",
+        "width": 72,
+        "height": 16,
+        "bytes": 150,
+        "sha256": "d341f5adda13c417f4fb51394c819f5d9e1747df4faf46ccbebe9db1332eda50",
+        "catalog": {
+          "verdict": "pass"
+        }
+      },
+      "back": {
+        "file": "05-undo-back.png",
+        "width": 160,
+        "height": 80,
+        "bytes": 535,
+        "sha256": "a86abd8fcf1f12a7a7d6d6ddad8803372d9c455211d9b5127755e6947e1ce4b0",
+        "catalog": {
+          "verdict": "pass"
+        }
+      }
+    },
+    "06-auto": {
+      "front": {
+        "file": "06-auto-front.png",
+        "width": 72,
+        "height": 16,
+        "bytes": 154,
+        "sha256": "047fccfeed14cbc98fef219622860c32666035bb515d974640c39f8c16e8fd26",
+        "catalog": {
+          "verdict": "pass"
+        }
+      },
+      "back": {
+        "file": "06-auto-back.png",
+        "width": 160,
+        "height": 80,
+        "bytes": 517,
+        "sha256": "aa1697fd20436410dd9bc6f47ef48a1e067a3a8b173901006d26344f1297b81e",
+        "catalog": {
+          "verdict": "pass"
+        }
+      }
+    },
+    "07-paused": {
+      "front": {
+        "file": "07-paused-front.png",
+        "width": 72,
+        "height": 16,
+        "bytes": 154,
+        "sha256": "047fccfeed14cbc98fef219622860c32666035bb515d974640c39f8c16e8fd26",
+        "catalog": {
+          "verdict": "pass"
+        }
+      },
+      "back": {
+        "file": "07-paused-back.png",
+        "width": 160,
+        "height": 80,
+        "bytes": 536,
+        "sha256": "31e0ee3237b74ea712a25a191e8ea3722d13891f8baa599e33ff0e365191982e",
+        "catalog": {
+          "verdict": "pass"
+        }
+      }
+    },
+    "08-return-menu": {
+      "front": {
+        "file": "08-return-menu-front.png",
+        "width": 72,
+        "height": 16,
+        "bytes": 243,
+        "sha256": "5cdb90d8472ef682e3370c731f87b12d77bf120c631eed322098b1cf99f65b83",
+        "catalog": {
+          "verdict": "pass"
+        }
+      },
+      "back": {
+        "file": "08-return-menu-back.png",
+        "width": 160,
+        "height": 80,
+        "bytes": 460,
+        "sha256": "900f425154cdc452d68943f372303e2ec19519af1be04a4abaafe54d093c4c32",
+        "catalog": {
+          "verdict": "pass"
+        }
+      }
+    },
+    "09-restored": {
+      "front": {
+        "file": "09-restored-front.png",
+        "width": 72,
+        "height": 16,
+        "bytes": 154,
+        "sha256": "047fccfeed14cbc98fef219622860c32666035bb515d974640c39f8c16e8fd26",
+        "catalog": {
+          "verdict": "pass"
+        }
+      },
+      "back": {
+        "file": "09-restored-back.png",
+        "width": 160,
+        "height": 80,
+        "bytes": 536,
+        "sha256": "31e0ee3237b74ea712a25a191e8ea3722d13891f8baa599e33ff0e365191982e",
+        "catalog": {
+          "verdict": "pass"
+        }
+      }
+    }
+  },
+  "savedCompositions": {
+    "after-twelve": {
+      "version": 1,
+      "palette": 0,
+      "thread": 0,
+      "columns": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "after-twenty": {
+      "version": 1,
+      "palette": 0,
+      "thread": 1,
+      "columns": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    "after-undo": {
+      "version": 1,
+      "palette": 0,
+      "thread": 1,
+      "columns": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    "paused": {
+      "version": 1,
+      "palette": 0,
+      "thread": 1,
+      "columns": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    }
+  },
+  "outcomes": {
+    "launch": {
+      "launched": true,
+      "exited": null,
+      "crashed": false,
+      "errors": [],
+      "lines": [
+        {
+          "kind": "app",
+          "text": "Launch dev.studio149.weft (heap 128 KiB)",
+          "time": 1796340164219,
+          "at": 1796340164219
+        },
+        {
+          "kind": "info",
+          "text": "dev.studio149.weft [JsLocalStorage] Failed to open file: \"/ext/apps_data/jsrunner/dev.studio149.weft.localstorage.json\".",
+          "time": 1796340164240,
+          "at": 1796340164240,
+          "note": "no saved data yet: the app's first launch, this is normal"
+        }
+      ]
+    },
+    "back-to-menu": {
+      "launched": true,
+      "exited": null,
+      "crashed": false,
+      "errors": [],
+      "lines": [
+        {
+          "kind": "app",
+          "text": "Launch dev.studio149.weft (heap 128 KiB)",
+          "time": 1796340164219,
+          "at": 1796340164219
+        },
+        {
+          "kind": "info",
+          "text": "dev.studio149.weft [JsLocalStorage] Failed to open file: \"/ext/apps_data/jsrunner/dev.studio149.weft.localstorage.json\".",
+          "time": 1796340164240,
+          "at": 1796340164240,
+          "note": "no saved data yet: the app's first launch, this is normal"
+        }
+      ]
+    },
+    "back-exit": {
+      "launched": true,
+      "exited": "finished",
+      "crashed": false,
+      "errors": [],
+      "lines": [
+        {
+          "kind": "app",
+          "text": "Launch dev.studio149.weft (heap 128 KiB)",
+          "time": 1796340164219,
+          "at": 1796340164219
+        },
+        {
+          "kind": "info",
+          "text": "dev.studio149.weft [JsLocalStorage] Failed to open file: \"/ext/apps_data/jsrunner/dev.studio149.weft.localstorage.json\".",
+          "time": 1796340164240,
+          "at": 1796340164240,
+          "note": "no saved data yet: the app's first launch, this is normal"
+        },
+        {
+          "kind": "app",
+          "text": "App dev.studio149.weft exited: finished; heap peak 71.2 of 128 KiB",
+          "time": 1796340176638,
+          "at": 1796340176638
+        }
+      ]
+    },
+    "relaunch": {
+      "launched": true,
+      "exited": null,
+      "crashed": false,
+      "errors": [],
+      "lines": [
+        {
+          "kind": "app",
+          "text": "Launch dev.studio149.weft (heap 128 KiB)",
+          "time": 1796340177514,
+          "at": 1796340177514
+        }
+      ]
+    },
+    "restored-back-exit": {
+      "launched": true,
+      "exited": "finished",
+      "crashed": false,
+      "errors": [],
+      "lines": [
+        {
+          "kind": "app",
+          "text": "Launch dev.studio149.weft (heap 128 KiB)",
+          "time": 1796340177514,
+          "at": 1796340177514
+        },
+        {
+          "kind": "app",
+          "text": "App dev.studio149.weft exited: finished; heap peak 71.5 of 128 KiB",
+          "time": 1796340179983,
+          "at": 1796340179983
+        }
+      ]
+    }
+  },
+  "passed": true,
+  "appId": "dev.studio149.weft",
+  "package": {
+    "file": "dist/dev.studio149.weft.tgz",
+    "bytes": 9394,
+    "sha256": "68d6380395051e8a472c5fb014dcb09b5f4da4eeabd9e8fd4d3d3c165e71da73"
+  },
+  "apiReported": "27.16.0",
+  "deviceStatus": {
+    "device": {
+      "serial_number": "EMULATOR",
+      "usb_mac": "02:00:00:00:00:01",
+      "wifi_mac": "02:00:00:00:00:02",
+      "ble_mac": "02:00:00:00:00:03",
+      "otp_valid": true,
+      "otp_model": "BB.1",
+      "otp_timestamp": 0,
+      "firmware_security": "emulator"
+    },
+    "firmware": {
+      "version": "1.5.1",
+      "target": 22,
+      "branch": "emulator",
+      "build_date": "2026-11-25",
+      "commit_hash": "2847aa03",
+      "intercom_version": "2847aa03",
+      "nwp_version": "",
+      "matter_version": "1.0"
+    },
+    "system": {
+      "api_semver": "27.16.0",
+      "uptime": "00d 00h 00m 00s",
+      "boot_time": 1796340163,
+      "auto_update_enabled": false
+    },
+    "power": {
+      "state": "charged",
+      "battery_charge": 100,
+      "battery_voltage": 4200,
+      "battery_current": 0,
+      "usb_voltage": 4940
+    }
+  }
+}

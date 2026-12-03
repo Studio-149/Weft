@@ -1,0 +1,9 @@
+{
+  "format_version": 1,
+  "id": "dev.studio149.weft",
+  "name": "Weft",
+  "version": "0.1.0",
+  "api_version": "27.16.0",
+  "description": "A pixel loom. Every turn leaves a thread.",
+  "author": "Studio 149"
+}

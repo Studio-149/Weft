@@ -1,0 +1,39 @@
+[
+  {
+    "kind": "app",
+    "text": "Installed dev.studio149.weft 0.1.0",
+    "time": 1796340163857,
+    "at": 1796340163857
+  },
+  {
+    "kind": "app",
+    "text": "Launch dev.studio149.weft (heap 128 KiB)",
+    "time": 1796340164219,
+    "at": 1796340164219
+  },
+  {
+    "kind": "info",
+    "text": "dev.studio149.weft [JsLocalStorage] Failed to open file: \"/ext/apps_data/jsrunner/dev.studio149.weft.localstorage.json\".",
+    "time": 1796340164240,
+    "at": 1796340164240,
+    "note": "no saved data yet: the app's first launch, this is normal"
+  },
+  {
+    "kind": "app",
+    "text": "App dev.studio149.weft exited: finished; heap peak 71.2 of 128 KiB",
+    "time": 1796340176638,
+    "at": 1796340176638
+  },
+  {
+    "kind": "app",
+    "text": "Launch dev.studio149.weft (heap 128 KiB)",
+    "time": 1796340177514,
+    "at": 1796340177514
+  },
+  {
+    "kind": "app",
+    "text": "App dev.studio149.weft exited: finished; heap peak 71.5 of 128 KiB",
+    "time": 1796340179983,
+    "at": 1796340179983
+  }
+]
