@@ -2,63 +2,80 @@
 
 **Every turn leaves a thread.**
 
-A pixel loom for BUSY Bar, by **Studio 149**. Turn the wheel to weave a ribbon of light, unwind it, and choose the colour of the next thread. Weft is designed to work entirely on the Bar and keep one composition locally.
+A small pixel loom for BUSY Bar, by **Studio 149**. Turn the wheel to weave a ribbon of light, unwind it, and choose the colour of the next thread. Keep one piece on your desk and return to it later.
 
-**Status:** 0.1.0 development baseline. The first prototype establishes the interaction and build path; visual polish and physical-device acceptance remain development work. See [VALIDATION.md](docs/VALIDATION.md) for what has actually been exercised. Weft has not been submitted to the catalog or competition.
+**Current work:** 1.0.0 first-release candidate. The [validation record](docs/VALIDATION.md) identifies the exact build, native emulator evidence and remaining physical-device checks. [Submission status](docs/SUBMISSION.md) is recorded separately; Weft has not been published in the catalog.
 
-## The first version
+## Three palettes, one composition
 
-One weave, three palettes, and one saved composition:
+| Palette | Threads |
+| --- | --- |
+| Kilim | Clay, Oat, Indigo |
+| After Hours | Orchid, Cobalt, Amber |
+| Sea Glass | Jade, Mint, Pearl |
 
-- **Kilim:** brick red, warm cream and indigo.
-- **After Hours:** violet, electric blue and amber.
-- **Sea Glass:** turquoise, pale green and soft white.
+The front carries the weave. The rear shows the palette, next thread, progress and controls. Palette changes recolour the existing piece; changing the active thread affects future columns.
 
-| Where | Control | Intended action |
+Actual native emulator output, enlarged for inspection:
+
+![Kilim weave](docs/emulator/13-full-kilim-front@8x.png)
+
+![After Hours weave](docs/emulator/15-full-after-hours-front@8x.png)
+
+![Sea Glass weave](docs/emulator/16-full-sea-glass-front@8x.png)
+
+## Controls
+
+| Where | Control | Action |
 | --- | --- | --- |
 | Palette menu | Wheel | Select a palette |
 | Palette menu | OK or Start | Open the loom |
-| Loom | Wheel clockwise / counterclockwise | Weave / unwind |
-| Loom | OK | Choose the next thread colour within the palette |
+| Loom | Wheel clockwise / counterclockwise | Weave / unwind one column per detent |
+| Loom | OK | Choose the next thread colour |
 | Loom | Start | Start or pause gentle automatic weaving |
-| Loom | Back | Pause and return to the palette menu |
+| Loom | Back | Pause, save and return to the palette menu |
 | Palette menu | Back | Save and exit |
 
-The canvas is finite: 72 columns. Weaving stops at the right edge; unwinding removes the newest column. Automatic weaving pauses when the canvas is full. Selecting another palette recolours the same composition; changing the active thread affects future columns. The [app brief](docs/APP-BRIEF.md) defines these semantics and the development milestones.
+Turning the wheel pauses automatic weaving. The canvas holds 72 columns and stops when full. Unwinding removes the newest thread choices; keep unwinding to return to an empty loom. Relaunch restores the piece with automatic weaving paused.
+
+Weft works entirely on the Bar, without an account, external service or network setup. It stores one small composition locally. If saving fails, the rear shows **UNSAVED** and Back retries while keeping the piece open. Holding Back still forces an exit and discards unsaved changes. If an existing save cannot be read, browsing palettes leaves it untouched; the error menu offers an explicit **New weave** action.
 
 ## Develop
 
-Start with **[go.busy.app/agents](https://go.busy.app/agents)** and this repository's [AGENTS.md](AGENTS.md). Use Node 24, then run:
+Begin each BUSY task with **[go.busy.app/agents](https://go.busy.app/agents)** and this repository's [AGENTS.md](AGENTS.md). Use Node 24, then run:
 
 ```sh
-npm ci
+bash scripts/dev-setup.sh
 npm test
+npm run smoke
+```
+
+Setup restores the locked dependencies and the pinned official emulator. The smoke command typechecks, builds, runs native interaction checks and captures both displays. Full instructions are in [DEVELOPMENT.md](docs/DEVELOPMENT.md).
+
+For the independent package build:
+
+```sh
+npm ci --ignore-scripts
 npm run typecheck
 npm run build
 ```
 
-The build produces `dist/dev.studio149.weft.tgz`. TypeScript is the authoring language; the official BUSY builder packages JavaScript for the device. This app's build needs neither credentials nor the private Lab.
+The official BUSY builder compiles the TypeScript source into JavaScript and produces `dist/dev.studio149.weft.tgz`. The build needs neither credentials nor the private Lab. The app targets stock firmware 1.5.1 / API 27.16.0 and uses the default 128 KiB heap.
 
-Read [DEVELOPMENT.md](docs/DEVELOPMENT.md) for the environment and emulator procedure. The [next development task](docs/FIRST-TASK.md) is ready to copy into a new coding session; inspect the current implementation before extending it.
-
-## Design and verification
+## Design, evidence and publication
 
 - [Product brief and acceptance criteria](docs/APP-BRIEF.md)
-- [Concept board and its limits](docs/CONCEPT.md)
-- [Validation record](docs/VALIDATION.md)
+- [Native validation record and screenshots](docs/VALIDATION.md)
+- [Release follow-up task](docs/FIRST-TASK.md)
+- [Changelog](CHANGELOG.md)
+- [Catalog listing](CATALOG.md) and [submission record](docs/SUBMISSION.md)
 - [Official reference index](docs/REFERENCES.md)
-- [Catalog and contest preparation](docs/SUBMISSION.md)
+- [Generated concept board](docs/CONCEPT.md)
 
-The concept board illustrates a direction. Catalog screenshots must come from the physical Bar or official emulator.
-
-The current native interaction probe, captured from the official emulator:
-
-![Weft 0.1.0 paused composition, enlarged native front pixels](docs/emulator/07-paused-front@8x.png)
-
-Its functional baseline is verified; the next task refines the coarse weave into the intended visual identity.
+The concept board records the initial visual direction. The validation record and selected catalog screenshots use actual emulator output. Physical colour and wheel feel are reviewed separately.
 
 ## Studio 149
 
-[Lights Out](https://github.com/Studio-149/Lights-Out) is our sibling race-start reaction game. The [private BUSY Bar Lab](https://github.com/Studio-149/BUSY-Bar-Lab) holds optional cross-project planning and shared tooling. Each app has its own identity and independent build.
+[Lights Out](https://github.com/Studio-149/Lights-Out) is our sibling race-start reaction game. The [private BUSY Bar Lab](https://github.com/Studio-149/BUSY-Bar-Lab) holds optional cross-project planning. Each app has its own identity and independent build.
 
-[MIT license](LICENSE). Weft is an independent Studio 149 app.
+[MIT license](LICENSE) · [Third-party notices](THIRD-PARTY-NOTICES.md). Weft is an independent Studio 149 app. Its code, tests, documentation and visual implementation were created with AI assistance; publication disclosures are maintained in the submission record.

@@ -1,6 +1,6 @@
 # Official references
 
-Reviewed for repository preparation on **4 December 2026 (Europe/Berlin)**. These are live sources: fetch the relevant current guidance again when beginning development or submission.
+Reviewed for first-release preparation on **4 December 2026 (Europe/Berlin)**. These are live sources: fetch the relevant current guidance again when beginning development or submission.
 
 | Source | Purpose |
 | --- | --- |
@@ -13,8 +13,10 @@ Reviewed for repository preparation on **4 December 2026 (Europe/Berlin)**. Thes
 | [HTTP API](https://docs.busy.app/bar/dev/http-api) | Device API documentation; check the firmware-specific schema and native-app allowlist. |
 | [Apps Catalog](https://apps.busy.app) | Published app storefront. |
 | [Catalog repository](https://github.com/busy-app/busy-apps-catalog) | Submission manifests, PRs and automated checks. |
+| [Catalog author guidance](https://github.com/busy-app/busy-apps-catalog/blob/main/AGENTS.md) | Submission scope, pinned source and accurate author/testing declarations. |
 | [Contribution Guide](https://github.com/busy-app/busy-apps-catalog/blob/main/CONTRIBUTING.md) | Current source, build, metadata and screenshot requirements. |
 | [Terms for Authors](https://github.com/busy-app/busy-apps-catalog/blob/main/TERMS.md) | Catalog author obligations. |
+| [PR template](https://github.com/busy-app/busy-apps-catalog/blob/main/.github/PULL_REQUEST_TEMPLATE.md) | Current author checklist, optional contest declaration and AI disclosure. |
 | [2026 contest page](https://busy.app/pages/js-apps-contest) | Temporary event information. |
 | [2026 contest rules](https://go.busy.app/terms-of-js-apps-contest) | Temporary entry, judging and publication conditions. |
 

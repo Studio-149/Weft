@@ -1,6 +1,6 @@
 # Weft
 
-Weft is Studio 149's native BUSY Bar pixel loom. Preserve the name **Weft**, repository `Studio-149/Weft`, and app ID `dev.studio149.weft`. This is an existing development baseline; inspect its code and [validation record](docs/VALIDATION.md) before extending it. Do not replace it with a new scaffold.
+Weft is Studio 149's native BUSY Bar pixel loom. Preserve the name **Weft**, repository `Studio-149/Weft`, and app ID `dev.studio149.weft`. Version 1.0.0 continues the verified 0.1.0 baseline; inspect its code and [validation record](docs/VALIDATION.md) before extending it. Do not replace it with a new scaffold.
 
 Read [README.md](README.md), [APP-BRIEF.md](docs/APP-BRIEF.md), [DEVELOPMENT.md](docs/DEVELOPMENT.md), and the [next task](docs/FIRST-TASK.md).
 
@@ -30,13 +30,14 @@ Use stock firmware and supported app APIs. Keep emulator sources and protections
 - Start with the default 128 KiB heap, bounded arrays and compact drawing data. Avoid an element per pixel. Measure drawing cost before increasing automatic cadence.
 - Automatic weaving should be deliberate and non-overlapping. Avoid accumulating overdue animation steps after a stall.
 - Save compact, versioned state after a quiet interval and on deliberate pause/menu/exit. Avoid per-frame writes. Validate stored values and recover safely from malformed data.
+- Preserve the failed-save protection: keep the only unsaved copy open after a failed Back retry, with visible feedback. Firmware long Back remains a deliberate forced exit. After a read failure, palette browsing must not overwrite an unread composition; only the explicitly labelled New weave action starts a replacement.
 - Weft needs no external data, accounts, telemetry, runtime secrets, shared-volume changes or brightness changes.
 
 ## Build and verification
 
 Use the Node version and exact dependency pins committed here. Restore the single supported lockfile with `npm ci`. The official direct `busy-cli build` must work without the private Lab, a running emulator or a prebuild asset-generation hook.
 
-The 0.1.0 baseline targets stock firmware 1.5.1 and declares minimum API 27.16.0. Preserve that floor until earlier-firmware behavior is deliberately verified. Use the app's recorded emulator pin in its development instructions; do not silently change the private Lab's separate baseline.
+The app targets stock firmware 1.5.1 and declares minimum API 27.16.0. Preserve that floor until earlier-firmware behavior is deliberately verified. Use the app's recorded emulator pin in its development instructions; do not silently change the private Lab's separate baseline.
 
 Run the focused tests, typecheck and build. Exercise the app in the official emulator with its documented setup. Check manual inputs, limits, auto-pause, palette/thread distinctions, persistence and clean exit. Capture native front/rear PNGs and inspect the logs. Tests should address real state and persistence risks rather than duplicate trivial implementation details.
 

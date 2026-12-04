@@ -1,37 +1,64 @@
 # Catalog and contest preparation
 
-Prepared **4 December 2026 (Europe/Berlin)**.
+Updated **4 December 2026 (Europe/Berlin)**.
 
-**Application:** Weft · **ID:** `dev.studio149.weft`  
-**Source:** https://github.com/Studio-149/Weft  
-**Intended category:** `art` · **License:** MIT  
-**Status:** development preparation. No Weft catalog PR or contest entry has been made, and no submission source commit has been selected.
+| Item | Candidate |
+| --- | --- |
+| Application | Weft |
+| App ID | `dev.studio149.weft` |
+| Source repository | [Studio-149/Weft](https://github.com/Studio-149/Weft) |
+| Intended first version | 1.0.0 |
+| Category | `art` |
+| License | MIT |
+| Current submission state | Prepared locally; no Weft catalog PR or competition entry has been opened |
 
-## Ordinary catalog preparation
+## Prepared materials
 
-Start with [current BUSY agent guidance](https://go.busy.app/agents), then reread the catalog's [Contribution Guide](https://github.com/busy-app/busy-apps-catalog/blob/main/CONTRIBUTING.md) and [Terms for Authors](https://github.com/busy-app/busy-apps-catalog/blob/main/TERMS.md).
+- [CATALOG.md](../CATALOG.md) is the user-facing listing description. It uses the catalog's supported Markdown subset.
+- [catalog.json](../catalog.json) contains the category, short description, description reference, inline changelog and selected screenshot paths.
+- The selected native catalog PNGs belong under `screenshots/`. The first front image is the cover. Enlarged previews and the generated concept board are not listed as catalog screenshots.
+- [VALIDATION.md](VALIDATION.md) records the exact source version, commands, emulator and evidence actually checked. Read it before choosing the source commit.
+- [CATALOG-PR.md](CATALOG-PR.md) is an unsubmitted PR-description draft with the AI disclosure and author checklist.
 
-Before choosing a candidate:
+A concrete catalog manifest must point to the final, tested public commit and its actual screenshots. No placeholder source SHA is used in this repository. When the source is committed and pushed, generate the local submission bundle using the pinned official emulator CLI, verify its full SHA against GitHub and review the resulting manifest before opening a PR.
 
-- Finish the first-version acceptance criteria in [APP-BRIEF.md](APP-BRIEF.md).
-- Keep the source public with its license and the exact supported lockfile.
-- Verify a clean install and direct `busy-cli build`; the catalog build must not need the private Lab, emulator, install scripts or a custom prebuild.
-- Test the candidate on the official emulator or supported physical Bar and record its actual firmware and results in [VALIDATION.md](VALIDATION.md).
-- Capture native front/rear PNGs from that tested candidate. The generated concept board is design material, not a valid catalog screenshot.
-- Review app metadata, original icons, listing text, package limits and the current local preflight.
+## Verification and local preflight
 
-A catalog PR adds only `applications/dev.studio149.weft/manifest.yml`, pointing to the tested public repository and its complete 40-character commit SHA. Create that file when the candidate exists; do not use a placeholder SHA. The catalog rebuilds from source and performs its own checks and review.
+Start with **[go.busy.app/agents](https://go.busy.app/agents)**, the [catalog author guidance](https://github.com/busy-app/busy-apps-catalog/blob/main/AGENTS.md), [Contribution Guide](https://github.com/busy-app/busy-apps-catalog/blob/main/CONTRIBUTING.md) and [Terms for Authors](https://github.com/busy-app/busy-apps-catalog/blob/main/TERMS.md).
 
-Describe AI use accurately. AI-assisted design, code, tests, documentation and any generated artwork must be disclosed according to the current PR template. Keep the scope of any author or testing declaration aligned with its evidence and the user's session authorization.
+The catalog builds the public source commit with its committed lockfile and direct `busy-cli build`. It does not run our development setup script or use the private Lab. Test that independent build, then run the native emulator checks and inspect the actual captured displays.
+
+With the pinned emulator checkout located as described in [DEVELOPMENT.md](DEVELOPMENT.md), the local checks are:
+
+```bash
+WEFT_EMULATOR_DIR="${WEFT_EMULATOR_DIR:-${WEFT_TOOLS_DIR:-$HOME/.cache/studio149-weft}/emulator}"
+node "$WEFT_EMULATOR_DIR/packages/server/cli/busy-emulator.mjs" check . --full --json
+```
+
+After the final source and screenshots are committed and pushed, run:
+
+```bash
+node "$WEFT_EMULATOR_DIR/packages/server/cli/busy-emulator.mjs" submit . --full --json
+```
+
+The `submit` command writes local files under `submission/`; it does not open a GitHub PR. Its manifest must reference `https://github.com/Studio-149/Weft.git` and the complete 40-character public commit SHA. A local preflight does not replace the catalog's own isolated build, PR checks, moderation or publication.
+
+## Submission scope and declarations
+
+The catalog PR changes exactly **`applications/dev.studio149.weft/manifest.yml`**. Keep the application source, license, lockfile, app metadata and native PNGs in this source repository. Do not add a prebuilt archive or duplicate appmeta fields in the catalog manifest.
+
+The author checklist is completed from the evidence and the user's session authorization at submission. The author/write-access box must be selected before opening the PR; editing the description alone does not rerun its check. The official template's competition option is separate from ordinary catalog submission.
+
+Use the **Fully AI-generated** disclosure: AI generated the implementation, tests, documentation and original pixel artwork under Studio 149's direction. The code creates and renders the bounded weave, handles physical controls, schedules automatic weaving and saves one local composition. The generated concept board is design material, not a catalog screenshot or packaged asset. Actual testing uses the official emulator; no physical-device test is claimed unless later recorded.
 
 ## Dated 2026 contest conditions
 
-The [official contest rules](https://go.busy.app/terms-of-js-apps-contest) apply in addition to the catalog's terms. The entry period ends **7 December 2026 at 23:59 UTC**, which is **8 December at 00:59 CET in Munich**. An app must also be approved and published in the catalog by **10 December 2026** for prize eligibility; the rules give no exact time for that second condition.
+The [official contest rules](https://go.busy.app/terms-of-js-apps-contest) permit multiple apps, each as a separate entry in one category. The entry deadline is **7 December 2026 at 23:59 UTC**, or **8 December at 00:59 CET in Munich**. Prize eligibility also requires approval and publication in the catalog by **10 December 2026**; the rules give no exact time for that second condition.
 
-The judged version is the source version referenced in the PR at the entry deadline. Later changes do not count for judging. Each app is a separate entry and can enter one category. For a collaborative entry, the person who opens its PR is the entrant and prize recipient. Catalog review, publication and prize selection remain external decisions.
+Judging uses the source version referenced in the PR at the entry deadline. Later changes are not judged. For a collaborative entry, the person opening the PR is the entrant and prize recipient. Catalog acceptance and contest results are external decisions.
 
-The current task prepares the repository. It does not submit Weft or select the contest checkbox. When a submission is authorized and completed, replace this status with the actual PR link, source SHA, entrant, checkbox state and check results.
+When a submission is made, record its actual PR link, pinned source SHA, entrant, contest checkbox state and checks here. Preserve published source commits and keep the repository public as required by the catalog terms.
 
 ## Sibling submission
 
-[Lights Out PR #309](https://github.com/busy-app/busy-apps-catalog/pull/309) is a separate app submission. Its source pin, category, declarations and review state do not transfer to Weft. See the [Lights Out submission record](https://github.com/Studio-149/Lights-Out/blob/main/docs/SUBMISSION.md) for its own status.
+[Lights Out PR #309](https://github.com/busy-app/busy-apps-catalog/pull/309) is independent. Its source pin, category, declarations and review state do not transfer to Weft. See the [Lights Out submission record](https://github.com/Studio-149/Lights-Out/blob/main/docs/SUBMISSION.md) for its own status.

@@ -1,0 +1,199 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { runWeft, type ViewState, type WeftRuntime } from "../src/app.ts";
+import { newComposition } from "../src/loom.ts";
+
+async function settle() { for (let i = 0; i < 6; i++) await Promise.resolve(); }
+type InputHandler = Parameters<WeftRuntime["onInput"]>[0];
+
+function harness(initial: string | null = null) {
+  let now = 0, sequence = 0;
+  let handler: InputHandler | undefined;
+  let stored = initial;
+  let writeFails = false;
+  let paint: (view: ViewState) => Promise<void> = async () => {};
+  const timers = new Map<number, { at: number; callback: () => void }>();
+  const frames: ViewState[] = [];
+  const writes: string[] = [];
+  const errors: string[] = [];
+  const runtime: WeftRuntime = {
+    read: () => stored,
+    write: value => { writes.push(value); if (writeFails) throw new Error("storage unavailable"); stored = value; },
+    draw: async view => { frames.push(view); await paint(view); },
+    onInput: callback => { handler = callback; return () => { handler = undefined; }; },
+    later: (callback, milliseconds) => { const id = ++sequence; timers.set(id, { at: now + milliseconds, callback }); return id; },
+    cancel: id => { timers.delete(id); },
+    now: () => now,
+    report: message => { errors.push(message); },
+  };
+  return {
+    runtime, frames, writes, errors, timers,
+    start: () => runWeft(runtime),
+    blockPaint: (value: typeof paint) => { paint = value; },
+    failWrites: (value: boolean) => { writeFails = value; },
+    view: () => frames.at(-1)!,
+    stored: () => stored,
+    listening: () => handler !== undefined,
+    input: (event: Parameters<InputHandler>[0]) => handler?.(event),
+    press: (key: "ok" | "start" | "back") => handler?.({ key, action: "short" }),
+    turn: (delta: 1 | -1) => handler?.({ key: "encoder", action: delta === 1 ? "clockwise" : "counterclockwise", delta }),
+    advance: async (milliseconds: number) => {
+      const end = now + milliseconds;
+      for (;;) {
+        const next = [...timers.entries()].sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0];
+        if (!next || next[1].at > end) break;
+        now = next[1].at; timers.delete(next[0]); next[1].callback(); await settle();
+      }
+      now = end; await settle();
+    },
+  };
+}
+
+test("rapid input coalesces behind one draw and cannot mutate a sent snapshot", async () => {
+  const h = harness();
+  let release!: () => void;
+  h.blockPaint(() => new Promise(resolve => { release = resolve; }));
+  h.start(); h.press("ok");
+  for (let i = 0; i < 20; i++) h.turn(1);
+  assert.equal(h.frames.length, 1);
+  assert.equal(h.frames[0].composition.columns.length, 0);
+  h.blockPaint(async () => {}); release(); await settle();
+  assert.equal(h.frames.length, 2);
+  assert.equal(h.view().composition.columns.length, 20);
+  assert.equal(h.view().screen, "loom");
+});
+
+test("a quiet interval coalesces saves, while animation writes once at deliberate pause", async () => {
+  const h = harness(); h.start(); await settle(); h.press("ok"); await settle();
+  for (let i = 0; i < 12; i++) { h.turn(1); await h.advance(50); }
+  assert.equal(h.writes.length, 0);
+  await h.advance(1000);
+  assert.equal(h.writes.length, 1);
+  assert.equal(h.view().saveStatus, "saved");
+  h.press("start"); await settle(); await h.advance(1600);
+  assert.equal(h.writes.length, 1);
+  h.press("start"); await settle();
+  assert.equal(h.writes.length, 2);
+  assert.equal(JSON.parse(h.stored()!).columns.length, 15);
+  await h.advance(5000);
+  assert.equal(h.writes.length, 2);
+});
+
+test("storage failure is visible, retains the piece and does not retry in a loop", async () => {
+  const h = harness(); h.start(); await settle(); h.press("ok"); await settle();
+  h.failWrites(true); h.turn(1); await h.advance(1000);
+  assert.equal(h.view().saveStatus, "failed");
+  assert.deepEqual(h.view().composition.columns, [0]);
+  await h.advance(5000);
+  assert.equal(h.writes.length, 1);
+  assert.equal(h.errors.length, 1);
+  h.failWrites(false); h.press("back"); await settle();
+  assert.equal(h.view().saveStatus, "saved");
+  assert.deepEqual(JSON.parse(h.stored()!).columns, [0]);
+});
+
+test("exit releases timers/listener and a late draw cannot repaint or restart", async () => {
+  const h = harness(); h.start(); await settle(); h.press("ok"); await settle();
+  let release!: () => void;
+  h.blockPaint(() => new Promise(resolve => { release = resolve; }));
+  h.turn(1); h.press("start"); h.press("back"); h.press("back");
+  const count = h.frames.length;
+  assert.equal(h.listening(), true);
+  await h.advance(0);
+  assert.equal(h.listening(), false);
+  assert.equal(h.timers.size, 0);
+  release(); await settle(); await h.advance(5000);
+  assert.equal(h.frames.length, count);
+  assert.deepEqual(JSON.parse(h.stored()!).columns, [0]);
+});
+
+test("full canvas automatically pauses and no-op boundary actions do not redraw", async () => {
+  const state = newComposition(); state.columns = Array(71).fill(0);
+  const h = harness(JSON.stringify(state)); h.start(); await settle(); h.press("ok"); await settle();
+  h.press("start"); await settle(); await h.advance(1000);
+  assert.equal(h.view().composition.columns.length, 72);
+  assert.equal(h.view().automatic, false);
+  assert.equal(h.timers.size, 0);
+  const count = h.frames.length;
+  h.press("start"); h.turn(1); await settle();
+  assert.equal(h.frames.length, count);
+  h.turn(-1); await settle();
+  assert.equal(h.view().composition.columns.length, 71);
+});
+
+test("automatic weaving waits for slow painting instead of adding hidden overdue columns", async () => {
+  const h = harness(); h.start(); await settle(); h.press("ok"); await settle();
+  let release!: () => void;
+  h.blockPaint(() => new Promise(resolve => { release = resolve; }));
+  h.press("start"); await h.advance(5000);
+  assert.equal(h.view().composition.columns.length, 0);
+  h.blockPaint(async () => {}); release(); await settle();
+  await h.advance(500);
+  assert.equal(h.view().composition.columns.length, 1);
+});
+
+test("draw failure backs off and sends only the newest queued state", async () => {
+  const h = harness(); h.blockPaint(async () => { throw new Error("display unavailable"); });
+  h.start(); await settle(); await h.advance(200); h.press("ok");
+  for (let i = 0; i < 12; i++) h.turn(1);
+  assert.equal(h.frames.length, 1);
+  await h.advance(799); assert.equal(h.frames.length, 1);
+  h.blockPaint(async () => {}); await h.advance(1);
+  assert.equal(h.frames.length, 2);
+  assert.equal(h.view().composition.columns.length, 12);
+  assert.equal(h.errors.length, 1);
+});
+
+test("an unreadable save survives palette browsing and exit without being overwritten", async () => {
+  const h = harness("previous inaccessible composition");
+  h.runtime.read = () => { throw new Error("unavailable"); };
+  h.start(); await settle();
+  assert.equal(h.view().saveStatus, "unavailable");
+  h.turn(1); await h.advance(5000);
+  assert.equal(h.view().saveStatus, "unavailable");
+  assert.equal(h.writes.length, 0);
+  h.press("back"); await h.advance(0);
+  assert.equal(h.writes.length, 0);
+  assert.equal(h.stored(), "previous inaccessible composition");
+  assert.equal(h.listening(), false);
+});
+
+test("the explicit New weave action can recover from a read failure", async () => {
+  const h = harness("previous inaccessible composition");
+  h.runtime.read = () => { throw new Error("unavailable"); };
+  h.start(); await settle(); h.turn(1); await settle();
+  h.press("ok"); await h.advance(1000);
+  assert.equal(h.view().screen, "loom");
+  assert.equal(h.view().saveStatus, "saved");
+  assert.equal(JSON.parse(h.stored()!).palette, 1);
+  assert.deepEqual(JSON.parse(h.stored()!).columns, []);
+});
+
+test("failed Back retries keep the only unsaved copy open until a save succeeds", async () => {
+  const h = harness(); h.start(); await settle(); h.press("ok"); await settle();
+  h.failWrites(true); h.turn(1); await h.advance(1000);
+  h.press("back"); await settle(); h.press("back"); await h.advance(0);
+  assert.equal(h.listening(), true);
+  assert.equal(h.view().screen, "menu");
+  assert.equal(h.view().saveStatus, "failed");
+  assert.deepEqual(h.view().composition.columns, [0]);
+  const attempts = h.writes.length;
+  await h.advance(5000);
+  assert.equal(h.writes.length, attempts);
+  assert.equal(h.errors.length, 1);
+  h.failWrites(false); h.press("back"); await h.advance(0);
+  assert.equal(h.listening(), false);
+  assert.deepEqual(JSON.parse(h.stored()!).columns, [0]);
+});
+
+test("ordinary buttons respond once on short, and manual input immediately pauses auto", async () => {
+  const h = harness(); h.start(); await settle();
+  h.input({ key: "ok", action: "press" }); h.input({ key: "ok", action: "release" });
+  assert.equal(h.view().screen, "menu");
+  h.press("ok"); await settle(); h.press("start"); await settle(); await h.advance(500);
+  h.turn(-1); await settle();
+  assert.equal(h.view().automatic, false);
+  assert.equal(h.view().composition.columns.length, 0);
+  await h.advance(1500);
+  assert.equal(h.view().composition.columns.length, 0);
+});

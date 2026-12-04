@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-03T23:22:42.074Z",
+  "checkedAt": "2026-12-03T23:55:49.120Z",
   "node": "24.22.3",
   "nodeMajor": 24,
   "emulatorRepository": "https://github.com/busy-app/busybar-emulator.git",
@@ -100,7 +100,71 @@
       "passed": true
     },
     {
+      "name": "A manual wheel detent pauses automatic weaving",
+      "passed": true
+    },
+    {
+      "name": "Manual takeover preserves the existing thread history",
+      "passed": true
+    },
+    {
+      "name": "The third thread adds its own columns without recolouring earlier ones",
+      "passed": true
+    },
+    {
+      "name": "Consecutive 120 ms detents reach exactly 71 columns with their full history",
+      "passed": true
+    },
+    {
+      "name": "Automatic weaving fills the final column without exceeding 72",
+      "passed": true
+    },
+    {
+      "name": "A full canvas automatically pauses and keeps both displays stable",
+      "passed": true
+    },
+    {
+      "name": "Clockwise turns and Start at full preserve the completed composition",
+      "passed": true
+    },
+    {
+      "name": "Unwinding a full canvas removes exactly its latest column",
+      "passed": true
+    },
+    {
+      "name": "Automatic weaving can resume after unwinding and stop at full again",
+      "passed": true
+    },
+    {
+      "name": "After Hours recolours the same full composition and preserves its selected thread",
+      "passed": true
+    },
+    {
+      "name": "Sea Glass recolours the same full composition and preserves its selected thread",
+      "passed": true
+    },
+    {
+      "name": "Unwinding clamps at zero and further reverse detents leave it unchanged",
+      "passed": true
+    },
+    {
       "name": "restored-back-exit: app exited cleanly",
+      "passed": true
+    },
+    {
+      "name": "malformed-save-relaunch: app is running cleanly",
+      "passed": true
+    },
+    {
+      "name": "Malformed saved state recovers to the original empty loom",
+      "passed": true
+    },
+    {
+      "name": "Fresh weaving replaces the malformed save with a valid composition",
+      "passed": true
+    },
+    {
+      "name": "recovered-back-exit: app exited cleanly",
       "passed": true
     }
   ],
@@ -110,8 +174,8 @@
         "file": "01-menu-front.png",
         "width": 72,
         "height": 16,
-        "bytes": 243,
-        "sha256": "5cdb90d8472ef682e3370c731f87b12d77bf120c631eed322098b1cf99f65b83",
+        "bytes": 376,
+        "sha256": "a148d73808d408dabf4a10deb767fcd8c7373bd57c2e7ed5d18fe0887ae47159",
         "catalog": {
           "verdict": "pass"
         }
@@ -120,8 +184,8 @@
         "file": "01-menu-back.png",
         "width": 160,
         "height": 80,
-        "bytes": 460,
-        "sha256": "900f425154cdc452d68943f372303e2ec19519af1be04a4abaafe54d093c4c32",
+        "bytes": 527,
+        "sha256": "c8f83259947b5d47acff0b5a1d623183b8fc5f6b89da8975c92f4cc7f783d921",
         "catalog": {
           "verdict": "pass"
         }
@@ -132,8 +196,8 @@
         "file": "02-empty-loom-front.png",
         "width": 72,
         "height": 16,
-        "bytes": 109,
-        "sha256": "949f75f7cae6f9510dabe8a1f74cf4d57c9f9727f49ebe1c62befc7f97c74800",
+        "bytes": 124,
+        "sha256": "8fbe03f7147c46e856e27981e65a8e083788409cab4326022ed587a585077a2e",
         "catalog": {
           "verdict": "pass"
         }
@@ -142,8 +206,8 @@
         "file": "02-empty-loom-back.png",
         "width": 160,
         "height": 80,
-        "bytes": 528,
-        "sha256": "7e4c77c0b90bbce604a9fdbbc0a5ed670e2cd898309a9f91e7943dfc7b6e1359",
+        "bytes": 613,
+        "sha256": "fc3a306674e188485fe22d053061555fcc1290f2fe918de1c058f61b7a6fc15a",
         "catalog": {
           "verdict": "pass"
         }
@@ -154,8 +218,8 @@
         "file": "03-weave-front.png",
         "width": 72,
         "height": 16,
-        "bytes": 135,
-        "sha256": "b56d0d0a4119922f0a3156b00ef5ee072213575ee8e04056dac48dc5b1d72216",
+        "bytes": 224,
+        "sha256": "8a338e18658c7652f8750dd052d95c89090fe2cbf680454ec5469cc16f7f1e7b",
         "catalog": {
           "verdict": "pass"
         }
@@ -164,8 +228,8 @@
         "file": "03-weave-back.png",
         "width": 160,
         "height": 80,
-        "bytes": 532,
-        "sha256": "4d582ab2238a1ec9845833da367472d3297af072a5795d84d811f024c735c13f",
+        "bytes": 621,
+        "sha256": "396a18ad125461bf08fd0388bd42975fff08bc05ab75e4ae62b2f0cc82a3edfa",
         "catalog": {
           "verdict": "pass"
         }
@@ -176,8 +240,8 @@
         "file": "04-second-thread-front.png",
         "width": 72,
         "height": 16,
-        "bytes": 154,
-        "sha256": "e66bbc415bcfc278d9cf1d0d9a6d2818700766d0b91c74f6cd68444eb7c1b1c6",
+        "bytes": 262,
+        "sha256": "f5e8b1de7cad8434f2058afb1fbb1e23ef177fc28b7c4645721088eab20a8103",
         "catalog": {
           "verdict": "pass"
         }
@@ -186,8 +250,8 @@
         "file": "04-second-thread-back.png",
         "width": 160,
         "height": 80,
-        "bytes": 542,
-        "sha256": "5eb59128ca612b36a9fdfacec706d95f43ac729bd4195c43fd6491f103e6d107",
+        "bytes": 614,
+        "sha256": "1cd49857afe718f5cbf60bd93cc02d7aa92a9e097fd4697ccbf0386f0229c811",
         "catalog": {
           "verdict": "pass"
         }
@@ -198,8 +262,8 @@
         "file": "05-undo-front.png",
         "width": 72,
         "height": 16,
-        "bytes": 150,
-        "sha256": "d341f5adda13c417f4fb51394c819f5d9e1747df4faf46ccbebe9db1332eda50",
+        "bytes": 257,
+        "sha256": "c3ca02119c93121c99689c9cf4395b62a644ac7104d853851a640bb3fa3185f8",
         "catalog": {
           "verdict": "pass"
         }
@@ -208,8 +272,8 @@
         "file": "05-undo-back.png",
         "width": 160,
         "height": 80,
-        "bytes": 535,
-        "sha256": "a86abd8fcf1f12a7a7d6d6ddad8803372d9c455211d9b5127755e6947e1ce4b0",
+        "bytes": 608,
+        "sha256": "189ea1e7b61febceb0b383e0c2a47e1c39228ce94c8e32ef602fd5d368dec77f",
         "catalog": {
           "verdict": "pass"
         }
@@ -220,8 +284,8 @@
         "file": "06-auto-front.png",
         "width": 72,
         "height": 16,
-        "bytes": 154,
-        "sha256": "047fccfeed14cbc98fef219622860c32666035bb515d974640c39f8c16e8fd26",
+        "bytes": 268,
+        "sha256": "b729c41227dc6328c9e67ecde62d96d92848b22b9392e8ee79fce8d2a7ddc264",
         "catalog": {
           "verdict": "pass"
         }
@@ -230,8 +294,8 @@
         "file": "06-auto-back.png",
         "width": 160,
         "height": 80,
-        "bytes": 517,
-        "sha256": "aa1697fd20436410dd9bc6f47ef48a1e067a3a8b173901006d26344f1297b81e",
+        "bytes": 600,
+        "sha256": "b79181e2e63638bdcaef873b98486a95a9478f0c332feda1c63de0e79dbe1ede",
         "catalog": {
           "verdict": "pass"
         }
@@ -242,8 +306,8 @@
         "file": "07-paused-front.png",
         "width": 72,
         "height": 16,
-        "bytes": 154,
-        "sha256": "047fccfeed14cbc98fef219622860c32666035bb515d974640c39f8c16e8fd26",
+        "bytes": 268,
+        "sha256": "b729c41227dc6328c9e67ecde62d96d92848b22b9392e8ee79fce8d2a7ddc264",
         "catalog": {
           "verdict": "pass"
         }
@@ -252,8 +316,8 @@
         "file": "07-paused-back.png",
         "width": 160,
         "height": 80,
-        "bytes": 536,
-        "sha256": "31e0ee3237b74ea712a25a191e8ea3722d13891f8baa599e33ff0e365191982e",
+        "bytes": 612,
+        "sha256": "84378e9e7a1c4adb57f6c724261c8b1d332651cdf90a696881d487b8f804436e",
         "catalog": {
           "verdict": "pass"
         }
@@ -264,8 +328,8 @@
         "file": "08-return-menu-front.png",
         "width": 72,
         "height": 16,
-        "bytes": 243,
-        "sha256": "5cdb90d8472ef682e3370c731f87b12d77bf120c631eed322098b1cf99f65b83",
+        "bytes": 376,
+        "sha256": "a148d73808d408dabf4a10deb767fcd8c7373bd57c2e7ed5d18fe0887ae47159",
         "catalog": {
           "verdict": "pass"
         }
@@ -274,8 +338,8 @@
         "file": "08-return-menu-back.png",
         "width": 160,
         "height": 80,
-        "bytes": 460,
-        "sha256": "900f425154cdc452d68943f372303e2ec19519af1be04a4abaafe54d093c4c32",
+        "bytes": 527,
+        "sha256": "c8f83259947b5d47acff0b5a1d623183b8fc5f6b89da8975c92f4cc7f783d921",
         "catalog": {
           "verdict": "pass"
         }
@@ -286,8 +350,8 @@
         "file": "09-restored-front.png",
         "width": 72,
         "height": 16,
-        "bytes": 154,
-        "sha256": "047fccfeed14cbc98fef219622860c32666035bb515d974640c39f8c16e8fd26",
+        "bytes": 268,
+        "sha256": "b729c41227dc6328c9e67ecde62d96d92848b22b9392e8ee79fce8d2a7ddc264",
         "catalog": {
           "verdict": "pass"
         }
@@ -296,8 +360,206 @@
         "file": "09-restored-back.png",
         "width": 160,
         "height": 80,
-        "bytes": 536,
-        "sha256": "31e0ee3237b74ea712a25a191e8ea3722d13891f8baa599e33ff0e365191982e",
+        "bytes": 612,
+        "sha256": "84378e9e7a1c4adb57f6c724261c8b1d332651cdf90a696881d487b8f804436e",
+        "catalog": {
+          "verdict": "pass"
+        }
+      }
+    },
+    "10-manual-takeover": {
+      "front": {
+        "file": "10-manual-takeover-front.png",
+        "width": 72,
+        "height": 16,
+        "bytes": 268,
+        "sha256": "b729c41227dc6328c9e67ecde62d96d92848b22b9392e8ee79fce8d2a7ddc264",
+        "catalog": {
+          "verdict": "pass"
+        }
+      },
+      "back": {
+        "file": "10-manual-takeover-back.png",
+        "width": 160,
+        "height": 80,
+        "bytes": 612,
+        "sha256": "84378e9e7a1c4adb57f6c724261c8b1d332651cdf90a696881d487b8f804436e",
+        "catalog": {
+          "verdict": "pass"
+        }
+      }
+    },
+    "11-three-threads": {
+      "front": {
+        "file": "11-three-threads-front.png",
+        "width": 72,
+        "height": 16,
+        "bytes": 357,
+        "sha256": "33658aee8af7dcdac63c8d0041c70e25e3c18fe3d1484892e93393a0f7f3b664",
+        "catalog": {
+          "verdict": "pass"
+        }
+      },
+      "back": {
+        "file": "11-three-threads-back.png",
+        "width": 160,
+        "height": 80,
+        "bytes": 634,
+        "sha256": "145fa18b22c1038fd0c44bf7015ed39ece2b2949f73f5044b23ea1a102ac821c",
+        "catalog": {
+          "verdict": "pass"
+        }
+      }
+    },
+    "12-nearly-full": {
+      "front": {
+        "file": "12-nearly-full-front.png",
+        "width": 72,
+        "height": 16,
+        "bytes": 497,
+        "sha256": "8bb55fd4c26cfd6c3374854c246e0f110c14ca797bb230147b8a6e57c702f71e",
+        "catalog": {
+          "verdict": "pass"
+        }
+      },
+      "back": {
+        "file": "12-nearly-full-back.png",
+        "width": 160,
+        "height": 80,
+        "bytes": 626,
+        "sha256": "ef0e14a74010659d9dc9a905647d71d2b081384039213a508cf90f95e8bdf826",
+        "catalog": {
+          "verdict": "pass"
+        }
+      }
+    },
+    "13-full-kilim": {
+      "front": {
+        "file": "13-full-kilim-front.png",
+        "width": 72,
+        "height": 16,
+        "bytes": 481,
+        "sha256": "041d923cc6a94478e64e3482a550bdef671ef3c7d4df3922299fe8e016ad7667",
+        "catalog": {
+          "verdict": "pass"
+        }
+      },
+      "back": {
+        "file": "13-full-kilim-back.png",
+        "width": 160,
+        "height": 80,
+        "bytes": 624,
+        "sha256": "4e064b38c6ca287df1d96a0bfb1e60afcd4a7f77bd8118d0022651255e5d6e35",
+        "catalog": {
+          "verdict": "pass"
+        }
+      }
+    },
+    "14-full-resumed": {
+      "front": {
+        "file": "14-full-resumed-front.png",
+        "width": 72,
+        "height": 16,
+        "bytes": 481,
+        "sha256": "041d923cc6a94478e64e3482a550bdef671ef3c7d4df3922299fe8e016ad7667",
+        "catalog": {
+          "verdict": "pass"
+        }
+      },
+      "back": {
+        "file": "14-full-resumed-back.png",
+        "width": 160,
+        "height": 80,
+        "bytes": 624,
+        "sha256": "4e064b38c6ca287df1d96a0bfb1e60afcd4a7f77bd8118d0022651255e5d6e35",
+        "catalog": {
+          "verdict": "pass"
+        }
+      }
+    },
+    "15-full-after-hours": {
+      "front": {
+        "file": "15-full-after-hours-front.png",
+        "width": 72,
+        "height": 16,
+        "bytes": 471,
+        "sha256": "230381e9b405743a3165d74b5673b3cb1fb38e1524f9f6617e4350ab2d8e966b",
+        "catalog": {
+          "verdict": "pass"
+        }
+      },
+      "back": {
+        "file": "15-full-after-hours-back.png",
+        "width": 160,
+        "height": 80,
+        "bytes": 641,
+        "sha256": "9e0470ae124c99d22a82635888aa5c80e942b85a4602985a983b05eee7fc8231",
+        "catalog": {
+          "verdict": "pass"
+        }
+      }
+    },
+    "16-full-sea-glass": {
+      "front": {
+        "file": "16-full-sea-glass-front.png",
+        "width": 72,
+        "height": 16,
+        "bytes": 478,
+        "sha256": "fbf105bee9242079dbf4bb13b541ccf0dca939c25cdd796d17f9ffbb2b1c1dfd",
+        "catalog": {
+          "verdict": "pass"
+        }
+      },
+      "back": {
+        "file": "16-full-sea-glass-back.png",
+        "width": 160,
+        "height": 80,
+        "bytes": 638,
+        "sha256": "39a5f74776b88abcb35899c86d0c1d25e2fc18a2360284fcea6ad7023d0e33ba",
+        "catalog": {
+          "verdict": "pass"
+        }
+      }
+    },
+    "17-empty-boundary": {
+      "front": {
+        "file": "17-empty-boundary-front.png",
+        "width": 72,
+        "height": 16,
+        "bytes": 124,
+        "sha256": "bc037bafcc2a584b3bb0bce268a1a98ab707511324ff0d56054c4804a7f98d7b",
+        "catalog": {
+          "verdict": "pass"
+        }
+      },
+      "back": {
+        "file": "17-empty-boundary-back.png",
+        "width": 160,
+        "height": 80,
+        "bytes": 640,
+        "sha256": "b3d9448dc1676a0853767e96b69e73e5172c75feb1b0ffef804ef2d6584af594",
+        "catalog": {
+          "verdict": "pass"
+        }
+      }
+    },
+    "18-malformed-recovered": {
+      "front": {
+        "file": "18-malformed-recovered-front.png",
+        "width": 72,
+        "height": 16,
+        "bytes": 124,
+        "sha256": "8fbe03f7147c46e856e27981e65a8e083788409cab4326022ed587a585077a2e",
+        "catalog": {
+          "verdict": "pass"
+        }
+      },
+      "back": {
+        "file": "18-malformed-recovered-back.png",
+        "width": 160,
+        "height": 80,
+        "bytes": 613,
+        "sha256": "fc3a306674e188485fe22d053061555fcc1290f2fe918de1c058f61b7a6fc15a",
         "catalog": {
           "verdict": "pass"
         }
@@ -400,6 +662,635 @@
         1,
         1
       ]
+    },
+    "manual-takeover": {
+      "version": 1,
+      "palette": 0,
+      "thread": 1,
+      "columns": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    "three-threads": {
+      "version": 1,
+      "palette": 0,
+      "thread": 2,
+      "columns": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    "nearly-full": {
+      "version": 1,
+      "palette": 0,
+      "thread": 2,
+      "columns": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    "full-kilim": {
+      "version": 1,
+      "palette": 0,
+      "thread": 2,
+      "columns": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    "full-no-op": {
+      "version": 1,
+      "palette": 0,
+      "thread": 2,
+      "columns": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    "full-unwind": {
+      "version": 1,
+      "palette": 0,
+      "thread": 2,
+      "columns": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    "full-resumed": {
+      "version": 1,
+      "palette": 0,
+      "thread": 2,
+      "columns": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    "15-full-after-hours": {
+      "version": 1,
+      "palette": 1,
+      "thread": 2,
+      "columns": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    "16-full-sea-glass": {
+      "version": 1,
+      "palette": 2,
+      "thread": 2,
+      "columns": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    "empty-boundary": {
+      "version": 1,
+      "palette": 2,
+      "thread": 2,
+      "columns": []
+    },
+    "recovered-new-column": {
+      "version": 1,
+      "palette": 0,
+      "thread": 0,
+      "columns": [
+        0
+      ]
     }
   },
   "outcomes": {
@@ -412,14 +1303,14 @@
         {
           "kind": "app",
           "text": "Launch dev.studio149.weft (heap 128 KiB)",
-          "time": 1796340164219,
-          "at": 1796340164219
+          "time": 1796342151254,
+          "at": 1796342151254
         },
         {
           "kind": "info",
           "text": "dev.studio149.weft [JsLocalStorage] Failed to open file: \"/ext/apps_data/jsrunner/dev.studio149.weft.localstorage.json\".",
-          "time": 1796340164240,
-          "at": 1796340164240,
+          "time": 1796342151275,
+          "at": 1796342151275,
           "note": "no saved data yet: the app's first launch, this is normal"
         }
       ]
@@ -433,14 +1324,14 @@
         {
           "kind": "app",
           "text": "Launch dev.studio149.weft (heap 128 KiB)",
-          "time": 1796340164219,
-          "at": 1796340164219
+          "time": 1796342151254,
+          "at": 1796342151254
         },
         {
           "kind": "info",
           "text": "dev.studio149.weft [JsLocalStorage] Failed to open file: \"/ext/apps_data/jsrunner/dev.studio149.weft.localstorage.json\".",
-          "time": 1796340164240,
-          "at": 1796340164240,
+          "time": 1796342151275,
+          "at": 1796342151275,
           "note": "no saved data yet: the app's first launch, this is normal"
         }
       ]
@@ -454,21 +1345,21 @@
         {
           "kind": "app",
           "text": "Launch dev.studio149.weft (heap 128 KiB)",
-          "time": 1796340164219,
-          "at": 1796340164219
+          "time": 1796342151254,
+          "at": 1796342151254
         },
         {
           "kind": "info",
           "text": "dev.studio149.weft [JsLocalStorage] Failed to open file: \"/ext/apps_data/jsrunner/dev.studio149.weft.localstorage.json\".",
-          "time": 1796340164240,
-          "at": 1796340164240,
+          "time": 1796342151275,
+          "at": 1796342151275,
           "note": "no saved data yet: the app's first launch, this is normal"
         },
         {
           "kind": "app",
-          "text": "App dev.studio149.weft exited: finished; heap peak 71.2 of 128 KiB",
-          "time": 1796340176638,
-          "at": 1796340176638
+          "text": "App dev.studio149.weft exited: finished; heap peak 84.2 of 128 KiB",
+          "time": 1796342171401,
+          "at": 1796342171401
         }
       ]
     },
@@ -481,8 +1372,8 @@
         {
           "kind": "app",
           "text": "Launch dev.studio149.weft (heap 128 KiB)",
-          "time": 1796340177514,
-          "at": 1796340177514
+          "time": 1796342172302,
+          "at": 1796342172302
         }
       ]
     },
@@ -495,14 +1386,48 @@
         {
           "kind": "app",
           "text": "Launch dev.studio149.weft (heap 128 KiB)",
-          "time": 1796340177514,
-          "at": 1796340177514
+          "time": 1796342172302,
+          "at": 1796342172302
         },
         {
           "kind": "app",
-          "text": "App dev.studio149.weft exited: finished; heap peak 71.5 of 128 KiB",
-          "time": 1796340179983,
-          "at": 1796340179983
+          "text": "App dev.studio149.weft exited: finished; heap peak 84.9 of 128 KiB",
+          "time": 1796342216530,
+          "at": 1796342216530
+        }
+      ]
+    },
+    "malformed-save-relaunch": {
+      "launched": true,
+      "exited": null,
+      "crashed": false,
+      "errors": [],
+      "lines": [
+        {
+          "kind": "app",
+          "text": "Launch dev.studio149.weft (heap 128 KiB)",
+          "time": 1796342217422,
+          "at": 1796342217422
+        }
+      ]
+    },
+    "recovered-back-exit": {
+      "launched": true,
+      "exited": "finished",
+      "crashed": false,
+      "errors": [],
+      "lines": [
+        {
+          "kind": "app",
+          "text": "Launch dev.studio149.weft (heap 128 KiB)",
+          "time": 1796342217422,
+          "at": 1796342217422
+        },
+        {
+          "kind": "app",
+          "text": "App dev.studio149.weft exited: finished; heap peak 82.6 of 128 KiB",
+          "time": 1796342221612,
+          "at": 1796342221612
         }
       ]
     }
@@ -511,8 +1436,8 @@
   "appId": "dev.studio149.weft",
   "package": {
     "file": "dist/dev.studio149.weft.tgz",
-    "bytes": 9394,
-    "sha256": "68d6380395051e8a472c5fb014dcb09b5f4da4eeabd9e8fd4d3d3c165e71da73"
+    "bytes": 10336,
+    "sha256": "dcd7ca41da7f7d73f36e520a22179ecd94a223d81aa68d4b1454640b4e8ec90a"
   },
   "apiReported": "27.16.0",
   "deviceStatus": {
@@ -539,7 +1464,7 @@
     "system": {
       "api_semver": "27.16.0",
       "uptime": "00d 00h 00m 00s",
-      "boot_time": 1796340163,
+      "boot_time": 1796342150,
       "auto_update_enabled": false
     },
     "power": {

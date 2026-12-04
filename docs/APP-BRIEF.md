@@ -6,7 +6,7 @@
 **App ID:** `dev.studio149.weft` · **Intended catalog category:** `art`  
 **License:** MIT · **Platform:** native BUSY Bar app, stock firmware.
 
-The 0.1.0 development baseline targets firmware 1.5.1 / API 27.16.0. Actual emulator and physical verification are recorded separately in [VALIDATION.md](VALIDATION.md).
+The 1.0.0 first-release candidate continues the 0.1.0 interaction baseline and targets stock firmware 1.5.1 / API 27.16.0. The woven renderer, named thread feedback and native acceptance checks refine that baseline. Actual emulator and physical verification are recorded separately in [VALIDATION.md](VALIDATION.md).
 
 ## Purpose
 
@@ -20,9 +20,9 @@ One recognizable geometric weave, three palettes, manual weaving/unwinding, auto
 
 | Palette | Initial art direction |
 | --- | --- |
-| Kilim | Brick red, warm cream, indigo |
-| After Hours | Violet, electric blue, amber |
-| Sea Glass | Turquoise, pale green, soft white |
+| Kilim | Clay, Oat, Indigo: brick red, warm cream and indigo |
+| After Hours | Orchid, Cobalt, Amber: violet, electric blue and amber |
+| Sea Glass | Jade, Mint, Pearl: turquoise, pale green and soft white |
 
 Treat the concept board's glow, dimensions, typography and fine details as illustration. Choose final colours and geometry from native-pixel captures and physical playtesting.
 
@@ -53,23 +53,25 @@ Unwinding deletes the newest choices. Weaving again creates new columns with the
 
 Keep one versioned local record: palette, active thread and at most 72 column choices. Restore it after relaunch with auto-weave paused. Validate array length, integer ranges and the schema version before use. Corrupt or unsupported data returns to a safe initial composition without preventing launch.
 
-Save after a quiet period and on deliberate pause, menu or exit. Changes can be coalesced; do not write after every rendered frame. If persistence fails, retain the in-memory piece and avoid repeated immediate retries. M0 logs one diagnostic; a visible unsaved-state indication remains a release-polish decision.
+Save after a quiet period and on deliberate pause, menu or exit. Changes can be coalesced; do not write after every rendered frame. If persistence fails, retain the in-memory piece and avoid repeated immediate retries. The rear shows UNSAVED, and a failed Back retry keeps the menu open. Clear that indication only after a successful save. Firmware long Back deliberately forces exit and loses unsaved changes.
+
+A read failure is distinct from a malformed composition: show LOAD FAILED, leave the unread stored piece untouched during palette browsing, and allow Back to exit. The error menu's explicit New weave action starts a replacement composition. Malformed or unsupported composition values still recover to an empty loom as described above.
 
 ## Milestones
 
-### M0 — development and interaction probe
+### M0 — completed development and interaction probe
 
-Establish the independent TypeScript-to-JavaScript build, one coarse weave, palette menu, basic controls, bounded state and emulator path. The probe tests the relationship between the hand and the screen. Its presence does not mean visual design or hardware acceptance is complete.
+The 0.1.0 baseline established the independent TypeScript-to-JavaScript build, one coarse weave, palette menu, basic controls, bounded state and emulator path. The probe tested the relationship between the hand and the screen. Its presence does not mean visual design or hardware acceptance is complete.
 
-Read [VALIDATION.md](VALIDATION.md) for the actual baseline. Extend existing work instead of restarting this milestone.
+Its six model tests and 21 native checks are recorded in the validation history. Extend that work instead of restarting the scaffold.
 
-### M1 — polished first release
+### M1 — first-release candidate
 
-Refine interlacing, legibility, colour choice and feedback at native resolution. Verify the complete control table, persistence and boundary behavior. Refine the original front/rear menu icons and instructions, select native catalog screenshots and review the listing. Use physical feedback to decide whether weaving is satisfying at the selected cadence.
+Refine interlacing, legibility, colour choice and feedback at native resolution. The release work adds named threads, clearer progress and mode information, visible save-failure feedback and native boundary/recovery checks. Preserve the controls and saved composition format. Prepare original icons, clear instructions, native catalog screenshots and the listing. Use [VALIDATION.md](VALIDATION.md) to distinguish completed checks from remaining physical review.
 
-### M2 — submission candidate
+### M2 — catalog submission
 
-Choose a tested public commit, run the current catalog preflight and prepare the single catalog manifest. Record exact versions and evidence. Follow the user's authorization for submission; a development baseline is not itself a contest entry.
+Choose a tested public commit, run the current catalog preflight and prepare the single catalog manifest from [catalog.json](../catalog.json). Record exact versions and evidence. Follow the user's authorization for submission; release preparation is not itself a contest entry. Keep the actual status in [SUBMISSION.md](SUBMISSION.md).
 
 ## Acceptance criteria
 

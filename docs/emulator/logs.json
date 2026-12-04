@@ -1,39 +1,51 @@
 [
   {
     "kind": "app",
-    "text": "Installed dev.studio149.weft 0.1.0",
-    "time": 1796340163857,
-    "at": 1796340163857
+    "text": "Installed dev.studio149.weft 1.0.0",
+    "time": 1796342150944,
+    "at": 1796342150944
   },
   {
     "kind": "app",
     "text": "Launch dev.studio149.weft (heap 128 KiB)",
-    "time": 1796340164219,
-    "at": 1796340164219
+    "time": 1796342151254,
+    "at": 1796342151254
   },
   {
     "kind": "info",
     "text": "dev.studio149.weft [JsLocalStorage] Failed to open file: \"/ext/apps_data/jsrunner/dev.studio149.weft.localstorage.json\".",
-    "time": 1796340164240,
-    "at": 1796340164240,
+    "time": 1796342151275,
+    "at": 1796342151275,
     "note": "no saved data yet: the app's first launch, this is normal"
   },
   {
     "kind": "app",
-    "text": "App dev.studio149.weft exited: finished; heap peak 71.2 of 128 KiB",
-    "time": 1796340176638,
-    "at": 1796340176638
+    "text": "App dev.studio149.weft exited: finished; heap peak 84.2 of 128 KiB",
+    "time": 1796342171401,
+    "at": 1796342171401
   },
   {
     "kind": "app",
     "text": "Launch dev.studio149.weft (heap 128 KiB)",
-    "time": 1796340177514,
-    "at": 1796340177514
+    "time": 1796342172302,
+    "at": 1796342172302
   },
   {
     "kind": "app",
-    "text": "App dev.studio149.weft exited: finished; heap peak 71.5 of 128 KiB",
-    "time": 1796340179983,
-    "at": 1796340179983
+    "text": "App dev.studio149.weft exited: finished; heap peak 84.9 of 128 KiB",
+    "time": 1796342216530,
+    "at": 1796342216530
+  },
+  {
+    "kind": "app",
+    "text": "Launch dev.studio149.weft (heap 128 KiB)",
+    "time": 1796342217422,
+    "at": 1796342217422
+  },
+  {
+    "kind": "app",
+    "text": "App dev.studio149.weft exited: finished; heap peak 82.6 of 128 KiB",
+    "time": 1796342221612,
+    "at": 1796342221612
   }
 ]

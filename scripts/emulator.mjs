@@ -42,9 +42,10 @@ const { startServer } = await moduleAt('server.mjs');
 const stop = new AbortController();
 for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.once(signal, () => stop.abort());
 
-async function getText(base, path, method = 'GET') {
+async function getText(base, path, method = 'GET', requestBody) {
   const response = await fetch(`${base}${path}`, {
     method,
+    body: requestBody,
     signal: AbortSignal.any([stop.signal, AbortSignal.timeout(10000)]),
   });
   const body = await response.text();
@@ -127,7 +128,10 @@ if (command === 'serve') {
     }
     return frames;
   }
-  async function capture(stage) {
+  async function capture(stage, stable = true) {
+    // Paused evidence is captured after the one-second idle save and its UI
+    // acknowledgement. The explicit automatic-weaving frame is the exception.
+    if (stable) await wait(1250);
     const frames = await readFrames();
     report.screenshots[stage] = {};
     for (const [name, screen] of Object.entries(SCREENS)) {
@@ -166,8 +170,8 @@ if (command === 'serve') {
     report.savedCompositions[stage] = composition;
     return composition;
   }
-  function hasComposition(composition, columns, thread) {
-    return composition.version === 1 && composition.palette === 0 && composition.thread === thread
+  function hasComposition(composition, columns, thread, palette = 0) {
+    return composition.version === 1 && composition.palette === palette && composition.thread === thread
       && Array.isArray(composition.columns) && composition.columns.length === columns.length
       && composition.columns.every((value, index) => value === columns[index]);
   }
@@ -207,9 +211,11 @@ if (command === 'serve') {
 
     const menu = await capture('01-menu');
     await press('up');
+    await wait(1250);
     const nextPalette = await readFrames();
     check('Clockwise wheel changes the palette menu', !menu.back.equals(nextPalette.back));
     await press('down');
+    await wait(1250);
     check('Counterclockwise wheel restores the previous menu selection', menu.back.equals((await readFrames()).back));
     await press('ok');
     const empty = await capture('02-empty-loom');
@@ -218,7 +224,6 @@ if (command === 'serve') {
     await press('up', 12);
     const woven = await capture('03-weave');
     check('Clockwise wheel draws visible weave', !empty.front.equals(woven.front));
-    await wait(1200); // Allow the app's one-second idle save to finish.
     check('Twelve clockwise detents persist exactly twelve first-thread columns',
       hasComposition(await savedComposition('after-twelve'), Array(12).fill(0), 0));
     await press('ok');
@@ -226,19 +231,17 @@ if (command === 'serve') {
     await press('up', 8);
     const secondThread = await capture('04-second-thread');
     check('Weaving with the next thread changes the canvas', !woven.front.equals(secondThread.front));
-    await wait(1200);
     check('Eight further detents persist exactly twenty columns with the selected thread',
       hasComposition(await savedComposition('after-twenty'), [...Array(12).fill(0), ...Array(8).fill(1)], 1));
     await press('down', 3);
     const undone = await capture('05-undo');
     check('Counterclockwise wheel removes visible weave', !secondThread.front.equals(undone.front));
-    await wait(1200);
     check('Three counterclockwise detents persist exactly seventeen columns',
       hasComposition(await savedComposition('after-undo'), [...Array(12).fill(0), ...Array(5).fill(1)], 1));
 
     await press('start');
     await wait(1200);
-    const auto = await capture('06-auto');
+    const auto = await capture('06-auto', false);
     check('Start enables automatic weaving', !undone.front.equals(auto.front));
     await press('start');
     const paused = await capture('07-paused');
@@ -266,10 +269,122 @@ if (command === 'serve') {
     check('Relaunch restores the saved canvas and thread', paused.front.equals(restored.front) && paused.back.equals(restored.back));
     await wait(1100);
     check('Restored weaving stays paused', restored.front.equals((await readFrames()).front));
+
+    // A real wheel movement takes control from automatic weaving. Use a frame
+    // and saved-state observation after the detent instead of assuming exactly
+    // how many 500 ms ticks occurred while this host was scheduling requests.
+    await press('start');
+    await wait(650);
+    await press('down');
+    const manual = await capture('10-manual-takeover');
+    const savedManual = await savedComposition('manual-takeover');
+    await wait(1100);
+    const manualLater = await readFrames();
+    check('A manual wheel detent pauses automatic weaving',
+      manual.front.equals(manualLater.front) && manual.back.equals(manualLater.back));
+    check('Manual takeover preserves the existing thread history',
+      savedManual.columns.length >= savedPaused.columns.length - 1 && savedManual.columns.length < 48
+      && hasComposition(savedManual, [...Array(12).fill(0), ...Array(savedManual.columns.length - 12).fill(1)], 1));
+
+    // Make a three-thread composition entirely with input events. It supplies
+    // both the boundary checks and honest native catalog screenshot choices.
+    await press('ok');
+    await press('up', 12);
+    const threeThreads = await capture('11-three-threads');
+    const mixedColumns = [...savedManual.columns, ...Array(12).fill(2)];
+    check('The third thread adds its own columns without recolouring earlier ones',
+      hasComposition(await savedComposition('three-threads'), mixedColumns, 2)
+      && !manual.front.equals(threeThreads.front));
+    await press('ok');
+    await press('up', 12);
+    await press('ok');
+    await press('up', 12);
+    await press('ok');
+    const finalRun = 71 - mixedColumns.length - 24;
+    assert(finalRun > 0, 'Unexpected automatic growth before boundary test');
+    await press('up', finalRun);
+    const nearFullColumns = [...mixedColumns, ...Array(12).fill(0), ...Array(12).fill(1), ...Array(finalRun).fill(2)];
+    await capture('12-nearly-full');
+    check('Consecutive 120 ms detents reach exactly 71 columns with their full history',
+      hasComposition(await savedComposition('nearly-full'), nearFullColumns, 2));
+    await press('start');
+    await wait(1000);
+    const full = await capture('13-full-kilim');
+    const fullColumns = [...nearFullColumns, 2];
+    check('Automatic weaving fills the final column without exceeding 72',
+      hasComposition(await savedComposition('full-kilim'), fullColumns, 2));
+    await wait(1100);
+    const fullLater = await readFrames();
+    check('A full canvas automatically pauses and keeps both displays stable',
+      full.front.equals(fullLater.front) && full.back.equals(fullLater.back));
+    await press('up', 4);
+    await press('start');
+    await wait(1250);
+    const fullNoOp = await readFrames();
+    check('Clockwise turns and Start at full preserve the completed composition',
+      full.front.equals(fullNoOp.front) && full.back.equals(fullNoOp.back)
+      && hasComposition(await savedComposition('full-no-op'), fullColumns, 2));
+
+    await press('down');
+    await wait(1250);
+    check('Unwinding a full canvas removes exactly its latest column',
+      hasComposition(await savedComposition('full-unwind'), nearFullColumns, 2));
+    await press('start');
+    await wait(1000);
+    const resumed = await capture('14-full-resumed');
+    check('Automatic weaving can resume after unwinding and stop at full again',
+      full.front.equals(resumed.front) && full.back.equals(resumed.back)
+      && hasComposition(await savedComposition('full-resumed'), fullColumns, 2));
+
+    let previousPaletteFront = full.front;
+    for (const [palette, name, stage] of [[1, 'After Hours', '15-full-after-hours'], [2, 'Sea Glass', '16-full-sea-glass']]) {
+      await press('back');
+      await press('up');
+      await press('ok');
+      const recoloured = await capture(stage);
+      check(`${name} recolours the same full composition and preserves its selected thread`,
+        hasComposition(await savedComposition(stage), fullColumns, 2, palette)
+        && !previousPaletteFront.equals(recoloured.front));
+      previousPaletteFront = recoloured.front;
+    }
+
+    await press('down', 75);
+    const unwound = await capture('17-empty-boundary');
+    await press('down', 2);
+    await wait(1250);
+    const emptyNoOp = await readFrames();
+    check('Unwinding clamps at zero and further reverse detents leave it unchanged',
+      hasComposition(await savedComposition('empty-boundary'), [], 2, 2)
+      && unwound.front.equals(emptyNoOp.front) && unwound.back.equals(emptyNoOp.back));
     await press('back');
     await press('back');
     await wait(350);
     await outcome('restored-back-exit', true);
+
+    // Corruption recovery uses only this disposable emulator and Weft's own
+    // file while the app is stopped. No desktop approval records or emulator
+    // source are touched, and screenshots above came from actual wheel input.
+    const storagePath = `/ext/apps_data/jsrunner/${manifest.id}.localstorage.json`;
+    const storageQuery = `path=${encodeURIComponent(storagePath)}`;
+    const stored = JSON.parse(await getText(server.url, `/api/storage/read?${storageQuery}`));
+    stored.data['composition-v1'] = '{invalid composition';
+    await getText(server.url, `/api/storage/write?${storageQuery}`, 'POST', JSON.stringify(stored));
+    since = Date.now();
+    await runNode([cli, 'app', 'run', '--addr', address]);
+    await wait(900);
+    await outcome('malformed-save-relaunch');
+    await press('ok');
+    const recovered = await capture('18-malformed-recovered');
+    check('Malformed saved state recovers to the original empty loom',
+      recovered.front.equals(empty.front) && recovered.back.equals(empty.back));
+    await press('up');
+    await wait(1250);
+    check('Fresh weaving replaces the malformed save with a valid composition',
+      hasComposition(await savedComposition('recovered-new-column'), [0], 0));
+    await press('back');
+    await press('back');
+    await wait(350);
+    await outcome('recovered-back-exit', true);
     report.passed = true;
   } catch (error) {
     report.error = String(error?.message || error);

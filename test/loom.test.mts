@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { WIDTH, HEIGHT, PALETTES, newComposition, restoreComposition, turn, nextThread, changePalette, weaveBitmap } from "../src/loom.ts";
+import { WIDTH, HEIGHT, PALETTES, newComposition, restoreComposition, turn, nextThread, changePalette } from "../src/loom.ts";
+import { weaveBitmap } from "../src/weave.ts";
 
 test("one detent adds or undoes one column, with hard canvas boundaries", () => {
   const state = newComposition();
@@ -61,10 +62,12 @@ test("every palette and mode emits a bounded, valid native XPM2 grid", () => {
       const bitmap = weaveBitmap(state, menu);
       const lines = bitmap.split("\n");
       assert.equal(lines[0], "! XPM2");
-      assert.equal(lines[1], `${WIDTH} ${HEIGHT} 9 1`);
-      assert.equal(lines.length, 2 + 9 + HEIGHT);
-      const keys = new Set(lines.slice(2, 11).map(line => line[0]));
-      for (const row of lines.slice(11)) {
+      const [width, height, colours, cpp] = lines[1].split(" ").map(Number);
+      assert.equal(width, WIDTH); assert.equal(height, HEIGHT); assert.equal(cpp, 1);
+      assert.ok(colours > 0 && colours <= 32);
+      assert.equal(lines.length, 2 + colours + HEIGHT);
+      const keys = new Set(lines.slice(2, 2 + colours).map(line => line[0]));
+      for (const row of lines.slice(2 + colours)) {
         assert.equal(row.length, WIDTH);
         for (const pixel of row) assert.ok(keys.has(pixel));
       }

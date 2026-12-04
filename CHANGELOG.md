@@ -1,0 +1,20 @@
+# Changelog
+
+## 1.0.0 — first release candidate
+
+- Reworked the front display into a woven textile with visible interlacing and a quiet empty canvas.
+- Added named thread feedback for Kilim, After Hours and Sea Glass, plus clearer progress and mode information on the rear screen.
+- Preserved one-column wheel control, real undo history, automatic weaving, full-canvas pause and one saved composition.
+- Added visible save/read failure feedback, kept unsaved pieces open for retry, and protected unread saves until an explicit new-weave action.
+- Retained the original native app icons and prepared native catalog screenshots and listing text.
+- Sent only changed display elements and paced automatic weaving around completed draws.
+- Expanded verification around the native canvas boundaries, automatic stop, manual interruption, palette changes, storage recovery and runtime failures.
+
+See [VALIDATION.md](docs/VALIDATION.md) for the observed results and the remaining physical-device review. A source version is not a catalog publication; [SUBMISSION.md](docs/SUBMISSION.md) records that separately.
+
+## 0.1.0 — 4 December 2026
+
+- Established the independent native TypeScript-to-JavaScript project, pinned tooling and default 128 KiB runtime.
+- Implemented the first finite weave, three-palette menu, thread selection, forward/reverse input, automatic weaving and validated local persistence.
+- Added six model tests, 21 official-emulator checks, native screenshots and a passing GitHub Actions workflow.
+- Recorded the product brief and generated concept board as separate design material.

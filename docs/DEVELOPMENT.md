@@ -45,7 +45,7 @@ TypeScript is a source language here. The BUSY build produces the JavaScript app
 | Command | Purpose |
 | --- | --- |
 | `npm run setup` | Restore locked npm tools and verify/fetch the pinned emulator |
-| `npm test` | Exercise the pure weave model |
+| `npm test` | Exercise the weave model and focused app tests |
 | `npm run typecheck` | Check TypeScript without emitting application files |
 | `npm run build` | Create the installable app archive |
 | `npm run smoke` | Typecheck, build and run the complete native interaction check |
@@ -58,10 +58,15 @@ TypeScript is a source language here. The BUSY build produces the JavaScript app
 3. Start enables automatic weaving, and a second Start leaves the frame stable for longer than an automatic tick.
 4. Back returns to the menu, and a second Back exits cleanly.
 5. Launching again and opening the loom restores the same saved canvas and thread. Automatic weaving remains paused; Back still exits cleanly.
+6. A manual wheel movement takes control from automatic weaving. The paused composition stays stable, and the third thread adds columns without recolouring previous choices.
+7. Consecutive wheel detents create exactly 71 columns with their expected thread history. Automatic weaving adds the last column, pauses at 72 and leaves both screens stable. Further clockwise input and Start preserve the full piece.
+8. Reversing from full removes one column; automatic weaving can fill that space and pause again. Switching to After Hours and Sea Glass recolours the same piece without changing its stored thread choices.
+9. Unwinding beyond the full canvas clamps at zero. Further reverse turns keep the empty canvas unchanged.
+10. After a clean exit, the check replaces only Weft's saved composition string in its **own disposable emulator state** with malformed data through the ordinary device storage API. Relaunch must recover to the original empty loom, accept a new column, save valid data and exit cleanly. No real device, persistent development session or desktop emulator approval state is involved.
 
 The check also verifies the firmware API version, installed tool versions, native frame sizes and each captured PNG with the pinned emulator's catalog PNG checker. It inspects the official app lifecycle/error log. Wheel detents are separated by 120 ms, matching the interval in the official emulator's recorded quick-wheel test; this smoke does not measure maximum physical input speed. This is native runtime evidence, not a physical-device test or a promise of catalog acceptance.
 
-The screenshot comparisons deliberately expect a static paused canvas and status display. If a later, deliberate design change adds animation, update the corresponding check to validate that behavior explicitly.
+Paused screenshots wait for the idle save and its visible acknowledgement before capture. The comparisons deliberately expect a static paused canvas and status display. The single automatic-weaving screenshot is captured while it runs; catalog choices come from settled paused states. If a later, deliberate design change adds animation, update the corresponding check to validate that behavior explicitly.
 
 ## Local files and external cache
 
@@ -89,10 +94,12 @@ Build output, npm dependencies and `.busy-artifacts/` are ignored by Git. A smok
 
 - `report.json`: versions, package hash, individual check results, exact saved compositions and screenshot metadata.
 - `logs.json` and `commands.log`: the emulator app log and tool output.
-- Numbered front/rear PNG pairs for the menu, empty loom, weave, second thread, undo, automatic weaving, pause, return menu and restored state.
+- Numbered front/rear PNG pairs for the menu, empty loom, thread choices, undo, automatic weaving, pause, restored state, manual takeover, full canvases in all three palettes, empty boundary and malformed-save recovery.
 - Matching `@8x.png` images for human review.
 
 The native PNGs are **72 × 16** for the front display and **160 × 80** for the rear. Enlarged previews are for inspection. Select and review final native screenshots separately when preparing a catalog submission; the smoke checker uses the rules bundled in its pinned emulator and does not replace a fresh check of the live catalog guidance.
+
+The full Kilim, After Hours and Sea Glass screenshots are built by actual wheel and button input, then recoloured through the app's palette menu. They are not injected compositions or generated mockups. The malformed-state fixture is used only after those captures, to verify recovery.
 
 ## Interactive local development
 
