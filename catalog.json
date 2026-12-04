@@ -11,11 +11,5 @@
   "back_screenshots": [
     "screenshots/back-1.png",
     "screenshots/back-2.png"
-  ],
-  "controls": {
-    "start": "Open the loom from the palette menu. In the loom, start or pause automatic weaving.",
-    "encoder": "Turn to choose a palette. In the loom, turning pauses auto. Turn clockwise to weave or counterclockwise to undo.",
-    "ok": "Open the selected palette. In the loom, choose the colour for the next thread.",
-    "back": "Save and return to the palette menu. Press again to save and exit. If saving fails, press Back to retry."
-  }
+  ]
 }

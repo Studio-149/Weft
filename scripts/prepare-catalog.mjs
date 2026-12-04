@@ -7,11 +7,14 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const pins = JSON.parse(readFileSync(join(root, 'scripts/versions.json'), 'utf8'));
-const { controls } = JSON.parse(readFileSync(join(root, 'catalog.json'), 'utf8'));
+const controls = JSON.parse(readFileSync(join(root, 'docs/catalog-controls.json'), 'utf8'));
 const { id } = JSON.parse(readFileSync(join(root, 'src/appmeta/manifest.json'), 'utf8'));
 const emulator = process.env.WEFT_EMULATOR_DIR ||
   join(process.env.WEFT_TOOLS_DIR || join(homedir(), '.cache/studio149-weft'), 'emulator');
 const revision = dir => execFileSync('git', ['-C', dir, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+
+const pending = execFileSync('git', ['-C', root, 'status', '--porcelain'], { encoding: 'utf8' }).trim();
+if (pending) throw new Error('Prepare the bundle from a clean checkout so the manifest describes exactly its public source.');
 
 if (revision(emulator) !== pins.emulatorRevision) throw new Error('Use the emulator revision in scripts/versions.json.');
 const buttons = ['start', 'encoder', 'ok', 'back'];

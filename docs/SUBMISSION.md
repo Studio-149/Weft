@@ -6,7 +6,7 @@ Weft 1.0.1 is Studio 149's first Art entry candidate, app ID `dev.studio149.weft
 
 - Copy [the prepared manifest](catalog-manifest.yml) to `applications/dev.studio149.weft/manifest.yml` in the catalog fork. This is the single file in the proposed catalog change.
 - Use **Add Weft (dev.studio149.weft) 1.0.1** as the title and [the prepared PR body](CATALOG-PR.md) as the description. The technical checklist items reflect the tested candidate. The entrant completes the author, terms and competition declarations in the actual PR.
-- [Validation](VALIDATION.md) records the test environment and native captures. [catalog.json](../catalog.json) holds the listing fields, controls and screenshot paths.
+- [Validation](VALIDATION.md) records the test environment and native captures. [catalog.json](../catalog.json) holds the listing fields and screenshot paths. [catalog-controls.json](catalog-controls.json) holds the four button descriptions.
 
 ## Rebuild the submission files
 
@@ -16,7 +16,7 @@ Start from the public source commit identified by the prepared manifest. From a 
 npm run catalog:prepare
 ```
 
-This runs the pinned official emulator's full local submission preflight, checks the source URL and commit, then adds all four control descriptions from `catalog.json` to the generated manifest. Emulator beta.8 predates the catalog's button descriptions and omits them by itself. The command also places the current author checklist and AI disclosure in `submission/PR-DESCRIPTION.md`. It writes local files. To compare a regenerated manifest with the maintained release copy, use the version of `docs/catalog-manifest.yml` on the main branch.
+This runs the pinned official emulator's full local submission preflight, checks the source URL and commit, then adds all four control descriptions from `docs/catalog-controls.json` to the generated manifest. Emulator beta.8 predates the catalog's button descriptions and only accepts its older listing fields in `catalog.json`. The command also places the current author checklist and AI disclosure in `submission/PR-DESCRIPTION.md`. It writes local files. To compare a regenerated manifest with the maintained release copy, use the version of `docs/catalog-manifest.yml` on the main branch.
 
 The catalog builds the pinned public source with the official BUSY CLI and the committed npm lockfile. The private Lab and a prebuilt archive are unnecessary. Native screenshots live under `screenshots/` at that commit. Keep the repository public and retain published source commits.
 
