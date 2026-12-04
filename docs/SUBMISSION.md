@@ -2,7 +2,7 @@
 
 [Catalog PR #326](https://github.com/busy-app/busy-apps-catalog/pull/326) is
 Studio 149’s Art entry for Weft (`dev.studio149.weft`, MIT). Version 1.0.2
-includes the four-pattern draw-first experience.
+pins the [verified four-pattern source `893ae1f`](https://github.com/Studio-149/Weft/commit/893ae1fb7d94750142ea8dd498eb2f64306a782b). The [source CI run](https://github.com/Studio-149/Weft/actions/runs/47420464512) passed the focused tests, official emulator suite, and package checks.
 The upstream PR’s manifest is authoritative for the exact submitted commit
 and review state. A PR update does not itself publish the app.
 

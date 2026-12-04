@@ -2,7 +2,7 @@ sourcecode:
   type: git
   location:
     origin: https://github.com/Studio-149/Weft.git
-    commit_sha: 1dab4c3bfa2769072c15cf7c4981db00bb5376f1
+    commit_sha: 893ae1fb7d94750142ea8dd498eb2f64306a782b
 category: art
 short_description: "A pocket pixel loom. Weave four patterns with the wheel, or watch them grow in Auto."
 description: "@CATALOG.md"
