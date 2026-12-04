@@ -18,7 +18,7 @@ competition entry.** The old one-pattern 1.0.0 draft in the history of
 
 - [Validation](VALIDATION.md) separates reproducible emulator results from physical installation or listening.
 - [Catalog listing](../CATALOG.md), [metadata](../catalog.json), and [native screenshots](../screenshots) show the four-pattern app.
-- [Review manifest](catalog-manifest.yml) pins the reviewed source only. It is not the final submission pin.
+- Tested source (0.9.1): [`b8dd6e75483ccbe88d093b188c7b12fbaa2b6d1a`](https://github.com/Studio-149/Weft/commit/b8dd6e75483ccbe88d093b188c7b12fbaa2b6d1a). The [review manifest](catalog-manifest.yml) points to this exact public build, not the final submission.
 - [PR draft and AI disclosure](CATALOG-PR.md) leave all author and contest declarations unchecked.
 
 ## Authorized release checklist
