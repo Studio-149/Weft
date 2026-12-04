@@ -54,15 +54,17 @@ TypeScript is a source language here. The BUSY build produces the JavaScript app
 `npm run smoke` checks these visible behaviors in a fresh emulator state:
 
 1. The app launches cleanly into its palette menu. Both wheel directions change and restore the menu selection.
-2. OK opens the loom. Twelve clockwise detents persist exactly twelve columns. After OK changes the thread, eight more detents persist twenty columns with the correct thread sequence; three counterclockwise detents leave exactly seventeen. The check reads Weft's saved composition through the ordinary device storage API, as well as comparing native frames.
+2. OK opens the pattern picker; Back cancels without writing, and OK or Start opens the selected loom. Twelve clockwise detents persist exactly twelve columns. After OK changes the thread, eight more detents persist twenty columns with the correct thread sequence; three counterclockwise detents leave exactly seventeen. The check reads Weft's saved composition through the ordinary device storage API, as well as comparing native frames.
 3. Start enables automatic weaving, and a second Start leaves the frame stable for longer than an automatic tick.
-4. Back returns to the menu, and a second Back exits cleanly.
+4. Back opens drawing options, then returns to the palette picker. Back from there exits cleanly.
 5. Launching again and opening the loom restores the same saved canvas and thread. Automatic weaving remains paused; Back still exits cleanly.
 6. A manual wheel movement takes control from automatic weaving. The paused composition stays stable, and the third thread adds columns without recolouring previous choices.
 7. Consecutive wheel detents create exactly 71 columns with their expected thread history. Automatic weaving adds the last column, pauses at 72 and leaves both screens stable. Further clockwise input and Start preserve the full piece.
-8. Reversing from full removes one column; automatic weaving can fill that space and pause again. Switching to After Hours and Sea Glass recolours the same piece without changing its stored thread choices.
+8. Reversing from full removes one column; automatic weaving can fill that space and pause again. After Hours and Sea Glass start separate drawings; returning to Kilim restores the first drawing.
 9. Unwinding beyond the full canvas clamps at zero. Further reverse turns keep the empty canvas unchanged.
 10. After a clean exit, the check replaces only Weft's saved composition string in its **own disposable emulator state** with malformed data through the ordinary device storage API. Relaunch must recover to the original empty loom, accept a new column, save valid data and exit cleanly. No real device, persistent development session or desktop emulator approval state is involved.
+
+The native scenario also checks the four actual preview frames, forward/reverse pattern selection, blank new patterns, exact restore after relaunch, and each pattern’s isolated save.
 
 The check also verifies the firmware API version, installed tool versions, native frame sizes and each captured PNG with the pinned emulator's catalog PNG checker. It inspects the official app lifecycle/error log. Wheel detents are separated by 120 ms, matching the interval in the official emulator's recorded quick-wheel test; this smoke does not measure maximum physical input speed. This is native runtime evidence, not a physical-device test or a promise of catalog acceptance.
 
@@ -99,7 +101,7 @@ Build output, npm dependencies and `.busy-artifacts/` are ignored by Git. A smok
 
 The native PNGs are **72 × 16** for the front display and **160 × 80** for the rear. Enlarged previews are for inspection. Select and review final native screenshots separately when preparing a catalog submission; the smoke checker uses the rules bundled in its pinned emulator and does not replace a fresh check of the live catalog guidance.
 
-The full Kilim, After Hours and Sea Glass screenshots are built by actual wheel and button input, then recoloured through the app's palette menu. They are not injected compositions or generated mockups. The malformed-state fixture is used only after those captures, to verify recovery.
+The drawing screenshots are built by actual wheel and button input, and the pattern previews come from the running app. They are not injected compositions or generated mockups. The malformed-state fixture is used only after those captures, to verify recovery.
 
 ## Interactive local development
 

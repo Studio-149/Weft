@@ -1,5 +1,26 @@
 # Weft validation
 
+## 0.8.0 palette → pattern → drawing
+
+The palette picker now opens a second wheel picker. The front previews the
+whole design, the rear shows its name and position, and Back cancels without
+writing a drawing. Herringbone is woven in opposed diagonal bands; Patchwork
+uses offset rows of small, shaded tiles.
+
+All twelve save slots are covered by 35 focused tests, including the legacy
+Original and 0.7 Diamond Rug keys, blank new slots, repeat selection, and read
+and write failure handling. The official stock 1.5.1 emulator passed 66 checks,
+including both new patterns
+starting blank, exact stitch counts, persistence on relaunch, forward and
+reverse navigation, and restoration of the original drawing. No firmware or
+catalog listing files changed.
+
+Native 72×16 front previews: [Herringbone](emulator/25-herringbone-preview-front.png)
+and [Patchwork](emulator/27-patchwork-preview-front.png). The
+[native 160×80 rear picker](emulator/25-herringbone-preview-back.png)
+shows the selected pattern. These are emulator captures, not catalog images
+or physical colour acceptance.
+
 ## 0.7.0 separate Diamond Rug drawings
 
 Diamond Rug uses all 16 rows and has its own blank canvas in each palette.

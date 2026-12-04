@@ -1,5 +1,5 @@
 import type { device } from "@shared/device";
-import { PALETTES, PATTERN_NAMES, WIDTH, type Composition, type Pattern } from "./loom.ts";
+import { PALETTES, PATTERNS, PATTERN_NAMES, WIDTH, type Composition, type Pattern } from "./loom.ts";
 import { weaveBitmap } from "./weave.ts";
 
 import type { SaveStatus, Screen } from "./app.ts";
@@ -9,7 +9,7 @@ const BLANK = ["! XPM2", "72 16 1 1", ". c #000000", ...Array(16).fill(".".repea
 const SHORT = ["KILIM", "NIGHT", "SEA"];
 
 export function frame(state: Composition, screen: Screen, automatic: boolean, saveStatus: SaveStatus = "saved",
-  picker = state.palette, clearFailed = false, optionIndex = 0, patternPreview: Pattern = "original", patternFailed = false): Elements {
+  picker = state.palette, clearFailed = false, optionIndex = 0, patternPreview: Pattern = "original", patternFailed = false, patternFromPalette = false, recovering = false): Elements {
   const loom = screen === "loom";
   const home = screen === "menu";
   const paletteMenu = home;
@@ -23,22 +23,23 @@ export function frame(state: Composition, screen: Screen, automatic: boolean, sa
   let frontTitle = "SETUP";
   if (loom) frontTitle = empty ? (automatic ? "AUTO DRAW" : "TURN TO DRAW") : " ";
   else if (paletteMenu) frontTitle = SHORT[picker];
-  else if (confirm) frontTitle = "CLEAR?";
+  else if (confirm) frontTitle = recovering ? "LOAD FAILED" : "CLEAR?";
   else if (options) frontTitle = optionNames[optionIndex].toUpperCase();
   else if (patternMenu) frontTitle = " ";
   const title = loom || paletteMenu ? palette.name.toUpperCase() : confirm ? "START FRESH?" : options ? "DRAWING" : patternMenu ? "PATTERN" : "SETUP";
-  const patternName = PATTERN_NAMES[state.pattern ?? "original"];
+  const patternName = PATTERN_NAMES[recovering ? patternPreview : state.pattern ?? "original"];
   const detail = loom ? "NEXT" : confirm ? `Clear ${patternName} only` :
     options ? `${palette.name} / ${patternName}` :
     paletteMenu ? (count ? `${patternName}  ${count}/72` : `${patternName}  / empty`) :
-    patternMenu ? PATTERN_NAMES[patternPreview] : "Sound";
+    patternMenu ? `${PATTERN_NAMES[patternPreview]}  /  ${palette.name}` : "Sound";
   let headerStatus = loom ? (count === WIDTH ? "FULL" : automatic ? "AUTO" : "MANUAL") :
-    home ? `${picker + 1}/3` : " ";
+    home ? `${picker + 1}/${PALETTES.length}` : patternMenu ? `${PATTERNS.indexOf(patternPreview) + 1}/${PATTERNS.length}` : " ";
   const hints = loom ? ["RIGHT Add / LEFT Undo", "OK    Next colour", "START Auto / BACK Options"] :
     confirm ? ["OK    Clear and start", "BACK  Cancel", clearFailed ? "Not cleared. Try again." : "Other drawings stay saved"] :
     options ? optionNames.map((name, i) => `${i === optionIndex ? ">" : " "}  ${name}`) :
-    patternMenu ? ["TURN  Preview pattern", "OK    Open its drawing", patternFailed ? "Not opened. Try again." : "BACK  Cancel"] :
-    paletteMenu ? ["TURN  Choose a palette", count ? "OK / START  Resume" : "OK / START  Draw", "BACK  Save & exit"] :
+    patternMenu ? ["TURN  Preview patterns", "OK / START  Open drawing",
+      patternFailed ? "Not opened. Try again." : patternFromPalette ? "BACK  Palettes" : "BACK  Drawing options"] :
+    paletteMenu ? ["TURN  Choose a palette", "OK / START  Patterns", "BACK  Save & exit"] :
     ["BACK  Palettes", "", ""];
   if (loom && count === WIDTH) hints[0] = "FULL  BACK for Start Fresh";
   if (saveStatus === "failed") {
@@ -46,13 +47,13 @@ export function frame(state: Composition, screen: Screen, automatic: boolean, sa
     hints[2] = "BACK  Retry save";
   } else if (saveStatus === "unavailable") {
     headerStatus = "LOAD FAILED";
-    if (paletteMenu) hints[1] = "OK    Open recovery";
+
   }
   const compact = empty || frontTitle.length > 8 || paletteMenu;
 
   const preview: Composition | undefined = patternMenu ? {
     version: 1, palette: state.palette, thread: 0, columns: Array(WIDTH).fill(0),
-    ...(patternPreview === "rug" ? { pattern: "rug" } : {}),
+    ...(patternPreview === "original" ? {} : { pattern: patternPreview }),
   } : undefined;
   const elements: Elements = [
     { type: "xpmbitmap", id: "weave", data: preview ? weaveBitmap(preview, false) : loom && !empty ? weaveBitmap(state, false) : paletteMenu ? weaveBitmap(state, true) : BLANK, x: 0, y: 0, z_index: 0 },

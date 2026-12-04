@@ -17,17 +17,29 @@ export function crossingThread(thread: number, crossing: number): number {
   return (thread + 1 + crossing) % THREAD_COUNT;
 }
 
-export type Pattern = "original" | "rug";
-export const PATTERN_NAMES: Record<Pattern, string> = { original: "Original", rug: "Diamond Rug" };
+export const PATTERNS = ["original", "rug", "herringbone", "patchwork"] as const;
+export type Pattern = typeof PATTERNS[number];
+export const PATTERN_NAMES: Record<Pattern, string> = {
+  original: "Original", rug: "Diamond Rug", herringbone: "Herringbone", patchwork: "Patchwork",
+};
+export function isPattern(value: unknown): value is Pattern {
+  return PATTERNS.some(pattern => pattern === value);
+}
 export function rugThread(column: number, thread: number): number {
   return (thread + 1 + Math.floor(column / 18)) % THREAD_COUNT;
 }
 export function crossingColourChanged(columns: readonly number[], column: number, pattern?: Pattern): boolean {
   if (column <= 0) return false;
-  return pattern === "rug"
-    ? rugThread(column - 1, columns[column - 1]) !== rugThread(column, columns[column])
-    : crossingThread(columns[column - 1], weaveCrossing(column - 1))
-      !== crossingThread(columns[column], weaveCrossing(column));
+  return accentThread(pattern ?? "original", column - 1, columns[column - 1])
+    !== accentThread(pattern ?? "original", column, columns[column]);
+}
+
+/** The same accent index drives visible bands/tiles and Auto's brighter clack. */
+export function accentThread(pattern: Pattern, column: number, thread: number): number {
+  if (pattern === "rug") return rugThread(column, thread);
+  if (pattern === "herringbone") return (thread + 1 + Math.floor(column / 8)) % THREAD_COUNT;
+  if (pattern === "patchwork") return (thread + 1 + Math.floor(column / 9)) % THREAD_COUNT;
+  return crossingThread(thread, weaveCrossing(column));
 }
 
 export interface Composition {
@@ -35,7 +47,7 @@ export interface Composition {
   palette: number;
   thread: number;
   columns: number[];
-  pattern?: "rug";
+  pattern?: Exclude<Pattern, "original">;
 }
 
 export function newComposition(): Composition {
@@ -57,7 +69,7 @@ export function restoreComposition(raw: string | null): Composition {
       || !Array.isArray(value.columns) || value.columns.length > WIDTH
       || !value.columns.every((column: unknown) => isIndex(column, THREAD_COUNT))) return newComposition();
     return { version: 1, palette: value.palette, thread: value.thread, columns: value.columns.slice() as number[],
-      ...(value.pattern === "rug" ? { pattern: "rug" } : {}) };
+      ...(isPattern(value.pattern) && value.pattern !== "original" ? { pattern: value.pattern } : {}) };
   } catch {
     return newComposition();
   }

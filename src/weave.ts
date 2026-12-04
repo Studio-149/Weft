@@ -1,4 +1,4 @@
-import { HEIGHT, PALETTES, WIDTH, crossingThread, rugThread, weaveCrossing, type Composition } from "./loom.ts";
+import { HEIGHT, PALETTES, WIDTH, accentThread, crossingThread, rugThread, weaveCrossing, type Composition } from "./loom.ts";
 
 const LIGHT = "hij";
 const SHADE = "abc";
@@ -54,6 +54,39 @@ function diamondPixel(x: number, y: number, thread: number): string {
   return FIELD[thread];
 }
 
+/** Eight-column strips reverse their slope; shadow seams define the joins. */
+function herringbonePixel(x: number, y: number, thread: number): string {
+  const block = Math.floor(x / 8);
+  const local = x % 8;
+  const diagonal = y + (block % 2 === 0 ? 7 - local : local);
+  const band = Math.floor(diagonal / 8);
+  const row = diagonal % 8;
+  const colour = (accentThread("herringbone", x, thread) + band) % 3;
+  if (local === 0 || local === 7) return FIELD[colour];
+  if (row === 0) return SHADE[colour];
+  if (row === 1) return LIGHT[colour];
+  if (row === 7) return SHADE[colour];
+  return String(colour);
+}
+
+/** Two offset rows of nine-column tiles, each with a small woven rosette. */
+function patchworkPixel(x: number, y: number, thread: number): string {
+  const upper = y < 8;
+  const shifted = x + (upper ? 0 : 4);
+  const u = shifted % 9;
+  const v = y % 8;
+  const motif = accentThread("patchwork", shifted, upper ? thread : (thread + 1) % 3);
+  const base = (motif + 2) % 3;
+  if (u === 0 || v === 0) return FIELD[base];
+  if (u === 1 || v === 1) return LIGHT[base];
+  if (u === 8 || v === 7) return SHADE[base];
+  const distance = Math.abs(u - 4) + Math.abs(v - 4);
+  if (distance === 0) return SHADE[motif];
+  if (distance === 1) return LIGHT[motif];
+  if (distance === 2) return String(motif);
+  return String(base);
+}
+
 function darkened(hex: string): string {
   let result = "#";
   for (let offset = 1; offset < 7; offset += 2) {
@@ -66,14 +99,15 @@ function darkened(hex: string): string {
 /** One native XPM2, with at most 14 colours and exactly 72×16 pixels. */
 export function weaveBitmap(state: Composition, menu: boolean): string {
   const palette = PALETTES[state.palette];
-  const rug = state.pattern === "rug";
-  const pixel = rug ? diamondPixel : wovenPixel;
-  const lines = ["! XPM2", `${WIDTH} ${HEIGHT} ${rug ? 14 : 11} 1`, ". c #000000", ": c #171E28"];
+  const textured = state.pattern !== undefined;
+  const pixel = state.pattern === "rug" ? diamondPixel : state.pattern === "herringbone" ? herringbonePixel
+    : state.pattern === "patchwork" ? patchworkPixel : wovenPixel;
+  const lines = ["! XPM2", `${WIDTH} ${HEIGHT} ${textured ? 14 : 11} 1`, ". c #000000", ": c #171E28"];
   for (let i = 0; i < 3; i += 1) {
     lines.push(`${i} c ${palette.colors[i]}`);
     lines.push(`${SHADE[i]} c ${palette.shadows[i]}`);
     lines.push(`${LIGHT[i]} c ${highlight(palette.colors[i])}`);
-    if (rug) lines.push(`${FIELD[i]} c ${darkened(palette.shadows[i])}`);
+    if (textured) lines.push(`${FIELD[i]} c ${darkened(palette.shadows[i])}`);
   }
   for (let y = 0; y < HEIGHT; y += 1) {
     let row = "";

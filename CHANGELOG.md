@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.0 — Full-pattern picker
+
+- Choose a palette first, then browse four full-screen pattern previews.
+- Added Herringbone and Patchwork, each with a separate drawing in every palette.
+- Preserved Original and Diamond Rug saves and the Auto colour accent.
+
 ## 0.7.0 — Diamond Rug
 
 - Added a full-height rug pattern with its own blank canvas and independent save in each palette.

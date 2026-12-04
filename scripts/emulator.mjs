@@ -162,6 +162,16 @@ if (command === 'serve') {
     }
     await wait(180);
   }
+  async function seesFront(expected, stage) {
+    // Firmware drawing is asynchronous. Judge the final frame, not HTTP input acknowledgement.
+    const deadline = Date.now() + 2300;
+    do {
+      if ((await readFrames()).front.equals(expected)) return true;
+      await wait(100);
+    } while (Date.now() < deadline);
+    await capture(stage, false);
+    return false;
+  }
   async function savedComposition(stage, palette = 0) {
     // Read our app's persisted state through the ordinary device storage API,
     // as the official emulator's app-storage tests do. This changes no state.
@@ -224,7 +234,15 @@ if (command === 'serve') {
     await press('down');
     await wait(1250);
     check('Counterclockwise wheel restores the previous menu selection', paletteMenu.back.equals((await readFrames()).back));
+    const beforePreview = await getText(server.url, `/api/storage/read?path=${encodeURIComponent(`/ext/apps_data/jsrunner/${manifest.id}.localstorage.json`)}`);
     await press('ok');
+    const originalPreview = await capture('24-original-preview', false);
+    check('Choosing a palette opens a full pattern preview, not a canvas', !originalPreview.front.equals(menu.front));
+    await press('back');
+    check('Back from the first pattern picker returns to the palette without creating a save',
+      menu.front.equals((await readFrames()).front)
+      && beforePreview === await getText(server.url, `/api/storage/read?path=${encodeURIComponent(`/ext/apps_data/jsrunner/${manifest.id}.localstorage.json`)}`));
+    await press('start'); await press('start');
     const empty = await capture('02-empty-loom');
     check('OK opens the loom', !menu.back.equals(empty.back));
 
@@ -272,7 +290,7 @@ if (command === 'serve') {
     await runNode([cli, 'app', 'run', '--addr', address]);
     await wait(900);
     await outcome('relaunch');
-    await press('ok');
+    await press('ok'); await press('ok');
     const restored = await capture('09-restored');
     check('Relaunch restores the saved canvas and thread', paused.front.equals(restored.front) && paused.back.equals(restored.back));
     await wait(1100);
@@ -347,16 +365,16 @@ if (command === 'serve') {
     await press('back'); await press('back'); await press('up');
     const afterHours = await capture('15-after-hours-picker');
     check('After Hours has a different colourful picker card', !afterHours.front.equals(menu.front));
-    await press('ok'); await press('ok'); await press('up', 6); await wait(1250);
+    await press('ok'); await press('ok'); await press('ok'); await press('up', 6); await wait(1250);
     check('After Hours begins empty and keeps a separate history',
       hasComposition(await savedComposition('after-hours', 1), Array(6).fill(1), 1, 1));
     await press('back'); await press('back'); await press('up');
     const seaGlass = await capture('16-sea-glass-picker');
     check('Sea Glass has a third colourful picker card', !seaGlass.front.equals(afterHours.front));
-    await press('ok'); await press('up', 4); await wait(1250);
+    await press('ok'); await press('ok'); await press('up', 4); await wait(1250);
     check('Sea Glass starts with its own empty canvas and storage',
       hasComposition(await savedComposition('sea-glass', 2), Array(4).fill(0), 0, 2));
-    await press('back'); await press('back'); await press('up'); await press('ok');
+    await press('back'); await press('back'); await press('up'); await press('ok'); await press('ok');
     check('Coming back to Kilim restores the original full drawing',
       hasComposition(await savedComposition('kilim-reopened'), fullColumns, 2)
       && full.front.equals((await readFrames()).front));
@@ -393,7 +411,7 @@ if (command === 'serve') {
     await runNode([cli, 'app', 'run', '--addr', address]);
     await wait(900);
     await outcome('malformed-save-relaunch');
-    await press('ok');
+    await press('ok'); await press('ok');
     const recovered = await capture('18-malformed-recovered');
     check('Malformed saved state recovers to the original empty loom',
       recovered.front.equals(empty.front) && recovered.back.equals(empty.back));
@@ -437,7 +455,7 @@ if (command === 'serve') {
         if (!audioEnd.signal.aborted) throw error;
       }
     })();
-    await press('ok');
+    await press('ok'); await press('ok');
     await press('ok');
     await press('up', 3);
     check('Opt-in produces app audio on the emulator speaker',
@@ -492,13 +510,45 @@ if (command === 'serve') {
     await press('back'); await press('back'); await press('back'); await wait(350);
     await outcome('rug-exit', true);
     since = Date.now();
-    await runNode([cli, 'app', 'run', '--addr', address]); await wait(900); await press('ok');
+    await runNode([cli, 'app', 'run', '--addr', address]); await wait(900); await press('ok'); await press('ok');
     check('Reopening Weft remembers the selected rug and its exact drawing',
       rugMade.front.equals((await readFrames()).front));
-    await press('back'); await press('down'); await press('ok'); await press('up'); await press('ok');
+    await press('back'); await press('down'); await press('ok'); await press('down'); await press('ok');
     check('Switching back restores the original exactly and leaves the rug intact',
       originalDrawnFrame.equals((await readFrames()).front)
       && (await readSlots())["drawing-v3-rug-0"] === slots["drawing-v3-rug-0"]);
+
+    await press('back'); await press('back');
+    await press('ok'); await press('up', 2);
+    const herringbonePreview = await capture('25-herringbone-preview', false);
+    await press('ok');
+    check('Herringbone is an edge-to-edge preview but starts a separate blank drawing',
+      !herringbonePreview.front.equals(rugPreview.front) && await seesFront(empty.front, 'fail-herringbone-open'));
+    await press('up', 9); await wait(1250);
+    const herringboneDrawing = await capture('26-herringbone-drawing', false);
+    await press('back'); await press('down'); await press('ok'); await press('up');
+    const patchworkPreview = await capture('27-patchwork-preview', false);
+    await press('start');
+    check('Patchwork is visually distinct and opens an independent blank drawing',
+      !patchworkPreview.front.equals(herringbonePreview.front) && await seesFront(empty.front, 'fail-patchwork-open'));
+    await press('ok'); await press('up', 11); await wait(1250);
+    const patchworkDrawing = await capture('28-patchwork-drawing', false);
+    const newSlots = await readSlots();
+    check('Both new patterns save exactly their own stitches without changing Original or Diamond Rug',
+      hasComposition(JSON.parse(newSlots["drawing-v3-herringbone-0"]), Array(9).fill(0), 0)
+      && hasComposition(JSON.parse(newSlots["drawing-v3-patchwork-0"]), Array(11).fill(1), 1)
+      && newSlots["drawing-v3-rug-0"] === slots["drawing-v3-rug-0"]
+      && newSlots["drawing-v2-0"] === slots["drawing-v2-0"]);
+    await press('back'); await press('back'); await press('back'); await wait(350);
+    await outcome('patchwork-exit', true);
+    since = Date.now();
+    await runNode([cli, 'app', 'run', '--addr', address]); await wait(900);
+    await press('ok'); await press('ok');
+    check('Relaunch remembers Patchwork and restores the exact drawing', await seesFront(patchworkDrawing.front, 'fail-patchwork-restore'));
+    await press('back'); await press('down'); await press('ok'); await press('down'); await press('ok');
+    check('The wheel moves backward from Patchwork to the saved Herringbone', await seesFront(herringboneDrawing.front, 'fail-herringbone-restore'));
+    await press('back'); await press('down'); await press('ok'); await press('up', 2); await press('ok');
+    check('The picker wraps forward from Patchwork to the preserved Original', await seesFront(originalDrawnFrame, 'fail-original-wrap'));
 
     await press('back');
     await press('up');

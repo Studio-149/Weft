@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { runWeft, type ViewState, type WeftRuntime } from "../src/app.ts";
-import { newComposition } from "../src/loom.ts";
+import { newComposition, type Pattern } from "../src/loom.ts";
 
 async function settle() { for (let i = 0; i < 14; i++) await Promise.resolve(); }
 type InputHandler = Parameters<WeftRuntime["onInput"]>[0];
@@ -53,7 +53,7 @@ test("rapid input coalesces behind one draw and cannot mutate a sent snapshot", 
   const h = harness();
   let release!: () => void;
   h.blockPaint(() => new Promise(resolve => { release = resolve; }));
-  h.start(); h.press("ok");
+  h.start(); h.press("ok"); h.press("ok");
   for (let i = 0; i < 20; i++) h.turn(1);
   assert.equal(h.frames.length, 1);
   assert.equal(h.frames[0].composition.columns.length, 0);
@@ -64,7 +64,7 @@ test("rapid input coalesces behind one draw and cannot mutate a sent snapshot", 
 });
 
 test("a quiet interval coalesces saves, while animation writes once at deliberate pause", async () => {
-  const h = harness(); h.start(); await settle(); h.press("ok"); await settle();
+  const h = harness(); h.start(); await settle(); h.press("ok"); h.press("ok"); await settle();
   for (let i = 0; i < 12; i++) { h.turn(1); await h.advance(50); }
   assert.equal(h.writes.length, 0);
   await h.advance(1000);
@@ -80,7 +80,7 @@ test("a quiet interval coalesces saves, while animation writes once at deliberat
 });
 
 test("storage failure is visible, retains the piece and does not retry in a loop", async () => {
-  const h = harness(); h.start(); await settle(); h.press("ok"); await settle();
+  const h = harness(); h.start(); await settle(); h.press("ok"); h.press("ok"); await settle();
   h.failWrites(true); h.turn(1); await h.advance(1000);
   assert.equal(h.view().saveStatus, "failed");
   assert.deepEqual(h.view().composition.columns, [0]);
@@ -93,7 +93,7 @@ test("storage failure is visible, retains the piece and does not retry in a loop
 });
 
 test("exit releases timers/listener and a late draw cannot repaint or restart", async () => {
-  const h = harness(); h.start(); await settle(); h.press("ok"); await settle();
+  const h = harness(); h.start(); await settle(); h.press("ok"); h.press("ok"); await settle();
   let release!: () => void;
   h.blockPaint(() => new Promise(resolve => { release = resolve; }));
   h.turn(1); h.press("start"); h.press("back"); h.press("back"); h.press("back");
@@ -109,7 +109,7 @@ test("exit releases timers/listener and a late draw cannot repaint or restart", 
 
 test("full canvas automatically pauses and no-op boundary actions do not redraw", async () => {
   const state = newComposition(); state.columns = Array(71).fill(0);
-  const h = harness(JSON.stringify(state)); h.start(); await settle(); h.press("ok"); await settle();
+  const h = harness(JSON.stringify(state)); h.start(); await settle(); h.press("ok"); h.press("ok"); await settle();
   h.press("start"); await settle(); await h.advance(1000);
   assert.equal(h.view().composition.columns.length, 72);
   assert.equal(h.view().automatic, false);
@@ -122,7 +122,7 @@ test("full canvas automatically pauses and no-op boundary actions do not redraw"
 });
 
 test("automatic weaving waits for slow painting instead of adding hidden overdue columns", async () => {
-  const h = harness(); h.start(); await settle(); h.press("ok"); await settle();
+  const h = harness(); h.start(); await settle(); h.press("ok"); h.press("ok"); await settle();
   let release!: () => void;
   h.blockPaint(() => new Promise(resolve => { release = resolve; }));
   h.press("start"); await h.advance(5000);
@@ -134,7 +134,7 @@ test("automatic weaving waits for slow painting instead of adding hidden overdue
 
 test("draw failure backs off and sends only the newest queued state", async () => {
   const h = harness(); h.blockPaint(async () => { throw new Error("display unavailable"); });
-  h.start(); await settle(); await h.advance(200); h.press("ok");
+  h.start(); await settle(); await h.advance(200); h.press("ok"); h.press("ok");
   for (let i = 0; i < 12; i++) h.turn(1);
   assert.equal(h.frames.length, 1);
   await h.advance(799); assert.equal(h.frames.length, 1);
@@ -162,7 +162,7 @@ test("the explicit New weave action can recover from a read failure", async () =
   const h = harness("previous inaccessible composition");
   h.runtime.readPalette = h.runtime.read = () => { throw new Error("unavailable"); };
   h.start(); await settle(); h.turn(1); await settle();
-  h.press("ok"); await settle(); assert.equal(h.view().screen, "confirm");
+  h.press("ok"); h.press("ok"); await settle(); assert.equal(h.view().screen, "confirm");
   h.press("ok"); await h.advance(1000);
   assert.equal(h.view().screen, "loom");
   assert.equal(h.view().saveStatus, "saved");
@@ -171,7 +171,7 @@ test("the explicit New weave action can recover from a read failure", async () =
 });
 
 test("failed Back retries keep the only unsaved copy open until a save succeeds", async () => {
-  const h = harness(); h.start(); await settle(); h.press("ok"); await settle();
+  const h = harness(); h.start(); await settle(); h.press("ok"); h.press("ok"); await settle();
   h.failWrites(true); h.turn(1); await h.advance(1000);
   h.press("back"); await settle(); h.press("back"); await h.advance(0);
   assert.equal(h.listening(), true);
@@ -191,7 +191,7 @@ test("ordinary buttons respond once on short, and manual input immediately pause
   const h = harness(); h.start(); await settle();
   h.input({ key: "ok", action: "press" }); h.input({ key: "ok", action: "release" });
   assert.equal(h.view().screen, "menu");
-  h.press("ok"); await settle(); h.press("start"); await settle(); await h.advance(500);
+  h.press("ok"); h.press("ok"); await settle(); h.press("start"); await settle(); await h.advance(500);
   h.turn(-1); await settle();
   assert.equal(h.view().automatic, false);
   assert.equal(h.view().composition.columns.length, 0);
@@ -202,7 +202,7 @@ test("ordinary buttons respond once on short, and manual input immediately pause
 test("New Drawing is explicit, Back cancels, and failed replacement keeps the old drawing", async () => {
   const state = newComposition(); state.columns = [0, 1, 2]; state.palette = 2;
   const h = harness(JSON.stringify(state)); h.start(); await settle();
-  h.press("ok"); h.press("back"); h.turn(1); h.press("ok"); await settle();
+  h.press("ok"); h.press("ok"); h.press("back"); h.turn(1); h.press("ok"); await settle();
   assert.equal(h.view().screen, "confirm");
   h.press("start"); await settle();
   assert.equal(h.writes.length, 0);
@@ -221,13 +221,13 @@ test("New Drawing is explicit, Back cancels, and failed replacement keeps the ol
 test("sound is off by default, rate-limited when enabled, and plays once per visible Auto stitch", async () => {
   const muted = harness(); const cues: string[] = [];
   muted.runtime.play = async cue => { cues.push(cue); };
-  muted.start(); await settle(); muted.press("ok"); muted.turn(1); await settle();
+  muted.start(); await settle(); muted.press("ok"); muted.press("ok"); muted.turn(1); await settle();
   muted.press("start"); await muted.advance(1500);
   assert.deepEqual(cues, []);
   const h = harness();
   h.runtime.play = muted.runtime.play;
   h.runtime.readSound = () => true;
-  h.start(); await settle(); h.press("ok");
+  h.start(); await settle(); h.press("ok"); h.press("ok");
   h.press("ok"); h.turn(1); await h.advance(100); h.turn(1); h.turn(1); await settle();
   h.press("start"); await settle(); await h.advance(1500);
   assert.deepEqual(cues, ["colour", "draw", ...Array(3).fill("auto")]);
@@ -241,7 +241,7 @@ test("Auto waits for its drawing to become visible and cancels the unsent cue wh
   const h = harness(); const cues: string[] = [];
   h.runtime.play = async cue => { cues.push(cue); };
   h.runtime.readSound = () => true;
-  h.start(); await settle(); h.press("ok"); await settle();
+  h.start(); await settle(); h.press("ok"); h.press("ok"); await settle();
   let resolve!: () => void;
   h.blockPaint(async view => {
     if (view.composition.columns.length > 0) await new Promise<void>(r => { resolve = r; });
@@ -260,7 +260,7 @@ test("Auto plays the distinct full cue only after its last frame is acknowledged
   const cues: string[] = [];
   h.runtime.play = async cue => { cues.push(cue); };
   h.runtime.readSound = () => true;
-  h.start(); await settle(); h.press("ok"); await settle();
+  h.start(); await settle(); h.press("ok"); h.press("ok"); await settle();
   let resolve!: () => void;
   h.blockPaint(async view => {
     if (view.composition.columns.length === 72) await new Promise<void>(r => { resolve = r; });
@@ -279,7 +279,7 @@ test("Auto substitutes one brighter clack exactly when the crossing ribbon chang
   const cues: [number, string][] = [];
   h.runtime.play = async cue => { cues.push([h.view().composition.columns.length, cue]); };
   h.runtime.readSound = () => true;
-  h.start(); await settle(); h.press("ok"); await settle();
+  h.start(); await settle(); h.press("ok"); h.press("ok"); await settle();
   h.press("start"); await settle(); await h.advance(2000);
   assert.deepEqual(cues, [[12, "auto"], [13, "auto-accent"], [14, "auto"], [15, "auto"]]);
   h.press("start"); await settle(); await h.advance(1000);
@@ -292,12 +292,12 @@ test("Auto substitutes one brighter clack exactly when the crossing ribbon chang
 test("Pattern preview can be cancelled, and opening Diamond Rug restores its own history", async () => {
   const original = {...newComposition(), columns: [1,2,1]};
   const h = harness(JSON.stringify(original)); let rug: string | null = null;
-  let attached: "original" | "rug" = "original";
+  let attached: Pattern = "original";
   const latch = h.runtime.write;
   h.runtime.write = value => { if (JSON.parse(value).pattern === "rug") rug=value; else latch(value); };
   h.runtime.readPattern = (_palette, pattern) => pattern === "rug" ? rug : h.stored();
   h.runtime.selectPattern = (_palette, pattern) => { attached=pattern; };
-  h.start(); await settle(); h.press("ok"); h.press("back"); h.turn(-1); h.press("ok"); h.turn(1); await settle();
+  h.start(); await settle(); h.press("ok"); h.press("ok"); h.press("back"); h.turn(-1); h.press("ok"); h.turn(1); await settle();
   assert.equal(h.view().patternPreview,"rug");
   h.press("back"); await settle();
   assert.equal(h.view().screen,"options");
@@ -307,9 +307,43 @@ test("Pattern preview can be cancelled, and opening Diamond Rug restores its own
   assert.deepEqual(h.view().composition.columns,[]);
   h.turn(1); await h.advance(1100);
   assert.deepEqual(JSON.parse(h.stored()!),original);
-  h.press("back"); h.turn(-1); h.press("ok"); h.turn(1); h.press("ok"); await settle();
+  h.press("back"); h.turn(-1); h.press("ok"); h.turn(-1); h.press("ok"); await settle();
   assert.deepEqual(h.view().composition,original);
   h.press("back"); h.turn(-1); h.press("ok"); h.turn(1); h.press("ok"); await settle();
   assert.deepEqual(h.view().composition.columns,[0]);
   assert.equal(attached,"rug");
+});
+
+test("Palette then Pattern supports both buttons, wraps both ways and doesn't write when browsing", async () => {
+  const h = harness();
+  const selections: string[] = [];
+  h.runtime.selectPattern = (palette, pattern) => selections.push(`${palette}:${pattern}`);
+  h.start(); await settle(); h.turn(1); h.press("start"); await settle();
+  assert.equal(h.view().screen, "pattern");
+  assert.equal(h.view().patternPreview, "original");
+  assert.equal(h.view().composition.palette, 1);
+  h.turn(-1); await settle(); assert.equal(h.view().patternPreview, "patchwork");
+  h.press("back"); await settle();
+  assert.equal(h.view().screen, "menu");
+  assert.deepEqual(selections, []);
+  assert.deepEqual(h.writes, []);
+  h.press("ok"); h.turn(1); h.turn(1); await settle();
+  assert.equal(h.view().patternPreview, "herringbone");
+  h.press("start"); await settle();
+  assert.equal(h.view().screen, "loom");
+  assert.equal(h.view().composition.pattern, "herringbone");
+  assert.deepEqual(selections, ["1:herringbone"]);
+  assert.deepEqual(h.writes, []);
+});
+
+test("An unread selected pattern can be cancelled or explicitly replaced without targeting other patterns", async () => {
+  const h = harness(JSON.stringify({...newComposition(), columns: [2]}));
+  h.runtime.readPattern = () => { throw new Error("unavailable"); };
+  h.start(); h.press("ok"); h.turn(-1); h.press("ok"); await settle();
+  assert.equal(h.view().recovering, true);
+  assert.equal(h.view().patternPreview, "patchwork");
+  h.press("back"); await settle(); assert.equal(h.view().screen, "pattern");
+  assert.deepEqual(h.writes, []);
+  h.press("ok"); h.press("ok"); await settle();
+  assert.deepEqual(JSON.parse(h.stored()!), {...newComposition(), pattern: "patchwork"});
 });

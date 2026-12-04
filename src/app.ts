@@ -1,4 +1,4 @@
-import { WIDTH, crossingColourChanged, newComposition, nextThread, restoreComposition, turn, type Composition, type Pattern } from "./loom.ts";
+import { PATTERNS, WIDTH, crossingColourChanged, newComposition, nextThread, restoreComposition, turn, type Composition, type Pattern } from "./loom.ts";
 
 export type Screen = "menu" | "options" | "confirm" | "pattern" | "loom";
 export type SoundCue = "draw" | "colour" | "full" | "auto" | "auto-accent";
@@ -10,6 +10,8 @@ export interface ViewState {
   optionIndex?: number;
   patternPreview?: Pattern;
   patternFailed?: boolean;
+  patternFromPalette?: boolean;
+  recovering?: boolean;
   clearFailed?: boolean;
   automatic: boolean;
   saveStatus: SaveStatus;
@@ -53,6 +55,8 @@ export function runWeft(runtime: WeftRuntime): void {
   let optionIndex = 0;
   let patternPreview: Pattern = "original";
   let patternFailed = false;
+  let patternFromPalette = false;
+  let recovering = false;
   let soundEnabled = false;
   try { soundEnabled = runtime.readSound?.() === true; } catch { /* Optional preference. */ }
   let clearFailed = false;
@@ -118,7 +122,7 @@ export function runWeft(runtime: WeftRuntime): void {
   function snapshot(): ViewState {
     return {
       composition: { ...state, columns: state.columns.slice() },
-      screen, automatic, saveStatus, picker, optionIndex, patternPreview, patternFailed, clearFailed,
+      screen, automatic, saveStatus, picker, optionIndex, patternPreview, patternFailed, patternFromPalette, recovering, clearFailed,
     };
   }
 
@@ -193,7 +197,8 @@ export function runWeft(runtime: WeftRuntime): void {
   function newDrawing(): void {
     const next = newComposition();
     next.palette = state.palette;
-    if (state.pattern === "rug") next.pattern = "rug";
+    const target = recovering ? patternPreview : state.pattern;
+    if (target && target !== "original") next.pattern = target;
     try {
       runtime.write(JSON.stringify(next));
     } catch {
@@ -209,33 +214,56 @@ export function runWeft(runtime: WeftRuntime): void {
     saveStatus = "saved";
     clearFailed = false;
     reportedSaveError = false;
-    try { runtime.selectPalette?.(state.palette); } catch { /* The new drawing was saved. */ }
+    recovering = false;
+    rememberSelection();
     openDrawing();
   }
+  function rememberSelection(): void {
+    // Choice metadata is best effort; a valid drawing always remains usable.
+    try { runtime.selectPattern?.(state.palette, state.pattern ?? "original"); } catch { /* Optional metadata. */ }
+    try { runtime.selectPalette?.(state.palette); } catch { /* Optional metadata. */ }
+  }
+  function showPatterns(fromPalette: boolean): void {
+    patternFromPalette = fromPalette;
+    patternPreview = state.pattern ?? "original";
+    patternFailed = false;
+    screen = "pattern";
+    requestDraw();
+  }
   function pickPattern(): void {
-    if (patternPreview === (state.pattern ?? "original")) { openDrawing(); return; }
+    const current = patternPreview === (state.pattern ?? "original");
     if (dirty) persist();
-    if (dirty || loadUnavailable) { patternFailed = true; requestDraw(); return; }
-    try {
-      const incoming = restoreComposition(runtime.readPattern?.(state.palette, patternPreview) ?? null);
+    if (dirty) { patternFailed = true; requestDraw(); return; }
+    if (!current || loadUnavailable) {
+      let incoming: Composition;
+      try {
+        const raw = runtime.readPattern ? runtime.readPattern(state.palette, patternPreview)
+          : current ? runtime.read() : null;
+        incoming = restoreComposition(raw);
+      } catch {
+        // Explicit confirmation is required to replace even the selected unread slot.
+        recovering = true;
+        clearFailed = false;
+        screen = "confirm";
+        requestDraw();
+        return;
+      }
       incoming.palette = state.palette;
-      if (patternPreview === "rug") incoming.pattern = "rug"; else delete incoming.pattern;
-      runtime.selectPattern?.(state.palette, patternPreview);
+      if (patternPreview === "original") delete incoming.pattern; else incoming.pattern = patternPreview;
       state = incoming;
-      saveStatus = "saved";
-      patternFailed = false;
-      openDrawing();
-    } catch {
-      patternFailed = true;
-      requestDraw();
     }
+    loadUnavailable = false;
+    saveStatus = "saved";
+    patternFailed = false;
+    rememberSelection();
+    openDrawing();
   }
   function back(): void {
     if (screen === "pattern") {
-      patternFailed = false; screen = "options"; requestDraw(); return;
+      patternFailed = false; screen = patternFromPalette ? "menu" : "options"; requestDraw(); return;
     }
     if (screen === "confirm") {
-      clearFailed = false; screen = loadUnavailable ? "menu" : "options"; requestDraw(); return;
+      clearFailed = false; screen = recovering ? "pattern" : "options"; recovering = false; requestDraw(); return;
     }
     pause();
     persist();
@@ -286,7 +314,8 @@ export function runWeft(runtime: WeftRuntime): void {
       if (screen === "menu") browse(event.delta);
       else if (screen === "options") { optionIndex = (optionIndex + event.delta + 3) % 3; requestDraw(); }
       else if (screen === "pattern") {
-        patternPreview = patternPreview === "original" ? "rug" : "original"; patternFailed = false; requestDraw();
+        patternPreview = PATTERNS[(PATTERNS.indexOf(patternPreview) + event.delta + PATTERNS.length) % PATTERNS.length];
+        patternFailed = false; requestDraw();
       }
       else if (screen === "loom") {
         const wasAutomatic = automatic;
@@ -304,18 +333,17 @@ export function runWeft(runtime: WeftRuntime): void {
     if (event.action !== "short") return;
     if (event.key === "back") { back(); return; }
     if (screen === "confirm") { if (event.key === "ok") newDrawing(); return; }
-    if (screen === "pattern") { if (event.key === "ok") pickPattern(); return; }
+    const select = event.key === "ok" || event.key === "start";
+    if (screen === "pattern") { if (select) pickPattern(); return; }
     if (screen === "options") {
+      if (!select) return;
       if (optionIndex === 1) { clearFailed = false; screen = "confirm"; requestDraw(); }
-      else if (optionIndex === 2) {
-        patternPreview = state.pattern ?? "original"; patternFailed = false; screen = "pattern"; requestDraw();
-      } else openDrawing();
+      else if (optionIndex === 2) showPatterns(false);
+      else openDrawing();
       return;
     }
     if (screen === "menu") {
-      if (loadUnavailable) { clearFailed = false; screen = "confirm"; requestDraw(); return; }
-      try { runtime.selectPalette?.(state.palette); } catch { /* Drawing is still available. */ }
-      openDrawing();
+      if (select) showPatterns(true);
       return;
     }
     if (event.key === "ok") { nextThread(state); changed(); sound("colour"); requestDraw(); }

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { WIDTH, HEIGHT, PALETTES, newComposition, restoreComposition, turn, nextThread, changePalette } from "../src/loom.ts";
+import { WIDTH, HEIGHT, PALETTES, PATTERNS, crossingColourChanged, newComposition, restoreComposition, turn, nextThread, changePalette } from "../src/loom.ts";
 import { weaveBitmap } from "../src/weave.ts";
 
 test("one detent adds or undoes one column, with hard canvas boundaries", () => {
@@ -90,4 +90,28 @@ test("Diamond Rug fills all rows for every palette while the original still rend
     assert.ok(rows.every(row=>row.length===72 && !row.includes(".")));
     assert.equal(weaveBitmap(state,false),original);
   }
+});
+
+test("every artwork differs, fills the intended footprint, and stays unchanged behind the shuttle", () => {
+  for (let palette = 0; palette < PALETTES.length; palette++) {
+    const outputs = new Set<string>();
+    for (const pattern of PATTERNS) {
+      const state = {...newComposition(), palette, pattern: pattern === "original" ? undefined : pattern,
+        columns: Array(WIDTH).fill(0)};
+      const bitmap = weaveBitmap(state,false);
+      outputs.add(bitmap);
+      const rows = bitmap.split("\n").slice(-16);
+      if (pattern !== "original") assert.ok(rows.every(row => row.length === 72 && !row.includes(".")));
+      state.columns = [0,1,2,1];
+      const before = weaveBitmap(state,false).split("\n").slice(-16);
+      nextThread(state); turn(state, 1); turn(state, -1);
+      const after = weaveBitmap(state,false).split("\n").slice(-16);
+      assert.deepEqual(after.map(row=>row.slice(0,4)),before.map(row=>row.slice(0,4)));
+    }
+    assert.equal(outputs.size, PATTERNS.length);
+  }
+  const columns = Array(WIDTH).fill(0);
+  assert.deepEqual(PATTERNS.map(pattern => {
+    return columns.findIndex((_, i) => crossingColourChanged(columns, i, pattern));
+  }),[12,18,8,9]);
 });

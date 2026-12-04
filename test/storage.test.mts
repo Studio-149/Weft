@@ -36,3 +36,31 @@ test("rug has a separate blank slot per palette; it cannot overwrite original or
   store.selectPattern(0,"original");
   assert.deepEqual(JSON.parse(store.read()!), original);
 });
+
+test("all twelve drawing slots are isolated, preserving 0.7 keys and remembering each palette's pattern", () => {
+  const values = new Map<string,string>([
+    ["drawing-v2-0", JSON.stringify({...newComposition(), thread: 1, columns:[1]})],
+    ["drawing-v3-rug-0", JSON.stringify({...newComposition(), pattern:"rug", thread: 2, columns:[2,2]})],
+    ["pattern-v3-0","rug"], ["palette-v2","0"],
+  ]);
+  const store = createDrawingStorage({getItem: key => values.get(key) ?? null, setItem: (key,value) => {values.set(key,value);}});
+  const before = [...values];
+  assert.deepEqual(JSON.parse(store.read()).columns, [2,2]);
+  assert.deepEqual(JSON.parse(store.readPattern(0,"original")).columns, [1]);
+  assert.deepEqual(JSON.parse(store.readPattern(0,"patchwork")).columns, []);
+  assert.deepEqual([...values], before);
+  const patterns = ["original", "rug", "herringbone", "patchwork"] as const;
+  const expected = new Map<string, object>();
+  for (let palette = 0; palette < 3; palette++) for (const [i,pattern] of patterns.entries()) {
+    const drawing = {...newComposition(), palette, thread: palette, columns: Array(palette * 4 + i + 1).fill(i % 3),
+      ...(pattern === "original" ? {} : {pattern})};
+    expected.set(`${palette}:${pattern}`,drawing);
+    store.write(JSON.stringify(drawing));
+  }
+  for (let palette = 0; palette < 3; palette++) for (const pattern of patterns) {
+    assert.deepEqual(JSON.parse(store.readPattern(palette,pattern)),expected.get(`${palette}:${pattern}`));
+  }
+  store.selectPattern(0,"herringbone"); store.selectPattern(1,"patchwork"); store.selectPalette(1);
+  assert.deepEqual(JSON.parse(store.read()),expected.get("1:patchwork"));
+  assert.deepEqual(JSON.parse(store.readPalette(0)),expected.get("0:herringbone"));
+});
