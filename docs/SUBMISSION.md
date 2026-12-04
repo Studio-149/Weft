@@ -2,6 +2,19 @@
 
 Weft 1.0.1 is Studio 149's first Art entry candidate, app ID `dev.studio149.weft`. The public repository contains its source, MIT license, lockfile, launcher icons, five native screenshots and bundled notices. The upstream catalog PR is still to be opened.
 
+## Verified candidate
+
+| Item | Evidence |
+| --- | --- |
+| Public source commit | [e523ac1c6944d98fe3219b881f2dd4526ed062d0](https://github.com/Studio-149/Weft/commit/e523ac1c6944d98fe3219b881f2dd4526ed062d0) |
+| Release tests | 24 focused tests, 40 official-emulator checks, four clean exits and 18 front/rear capture pairs |
+| Fresh CI | [Verify this exact source](https://github.com/Studio-149/Weft/actions/runs/47406185586) |
+| Pinned emulator preflight | [54 passed, zero failures, zero warnings](catalog-preflight.json). Five checks apply in the upstream PR or build context, and seven are inapplicable. |
+| Current catalog checks | [Catalog revision d4fbe57](https://github.com/busy-app/busy-apps-catalog/commit/d4fbe5740c12ad95ac48b26e15262415c1298002). The corrected manifest, Art category, four button descriptions, resolved listing, repacked archive, JavaScript imports, icons and native media passed the applicable local checks. |
+| Installable package | 11,212 bytes in the recorded run. SHA-256 `9d5a5bcc78356dc02e5eb3d7637354cd4f18ea25a1b565ab0131c0c15fff63ee`. The archive includes the original loom icons and MIT notices for the distributed code. |
+
+The preflight JSON records the official tool's output before the compatibility step adds the button cards. The prepared YAML below is the file checked against the current catalog.
+
 ## Submission files
 
 - Copy [the prepared manifest](catalog-manifest.yml) to `applications/dev.studio149.weft/manifest.yml` in the catalog fork. This is the single file in the proposed catalog change.

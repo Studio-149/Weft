@@ -15,10 +15,10 @@ The first release implements the woven renderer, named threads, clear progress a
 | Native screenshots | **18 front/rear pairs** passed the pinned emulator PNG checker |
 | App lifecycle | Four clean `finished` exits; zero errors or crashes |
 | Peak heap | **80.7, 81.5, 79.6 and 79.5 KiB**, within the default **128 KiB** |
-| Local catalog preflight | See the [post-push preflight](https://github.com/Studio-149/Weft/blob/main/docs/catalog-preflight.json) for the exact public commit |
+| Local catalog preflight | [54 passed, zero failures, zero warnings](catalog-preflight.json). Five checks need upstream context. |
 | Physical Bar | Not tested in this release preparation |
 
-[Native report](emulator/report.json) · [Runtime log](emulator/logs.json) · [Tested public source and latest CI](https://github.com/Studio-149/Weft/blob/main/docs/SUBMISSION.md). The local emulator's catalog snapshot dates from 12 November. The Weft manifest and rebuilt package were also checked with the catalog's 4 December tools.
+[Native report](emulator/report.json) · [Runtime log](emulator/logs.json) · [Tested public source](https://github.com/Studio-149/Weft/commit/e523ac1c6944d98fe3219b881f2dd4526ed062d0) · [Release CI](https://github.com/Studio-149/Weft/actions/runs/47406185586). The local emulator's catalog snapshot dates from 12 November. The Weft manifest and rebuilt package were also checked with the catalog's 4 December tools.
 
 The archive installed in this recorded emulator run had SHA-256 is `9d5a5bcc78356dc02e5eb3d7637354cd4f18ea25a1b565ab0131c0c15fff63ee`. Generated build output is excluded from Git. The candidate's public source pin and prepared manifest belong in [SUBMISSION.md](SUBMISSION.md).
 

@@ -2,7 +2,7 @@ sourcecode:
   type: git
   location:
     origin: https://github.com/Studio-149/Weft.git
-    commit_sha: 4877dffdd35a74b8cd8e4d88095395996c727bc8
+    commit_sha: e523ac1c6944d98fe3219b881f2dd4526ed062d0
 category: art
 short_description: Turn the wheel to weave, unwind and keep a ribbon of light in three palettes.
 description: "@CATALOG.md"
@@ -14,3 +14,8 @@ screenshots:
 back_screenshots:
   - screenshots/back-1.png
   - screenshots/back-2.png
+controls:
+  start: "Open the loom from the palette menu. In the loom, start or pause automatic weaving."
+  encoder: "Turn to choose a palette. In the loom, turning pauses auto. Turn clockwise to weave or counterclockwise to undo."
+  ok: "Open the selected palette. In the loom, choose the colour for the next thread."
+  back: "Save and return to the palette menu. Press again to save and exit. If saving fails, press Back to retry."
