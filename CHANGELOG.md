@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0 — optional Auto rhythm
+
+- Auto plays a soft tap after its first visible stitch and every four stitches thereafter when Drawing sound is on. Pausing stops the rhythm.
+- Sound stays in native Setup, off by default. Drawings and settings use the same storage.
+
 ## 0.3.0 — separate palette drawings
 
 - Restored the colourful Kilim, After Hours and Sea Glass picker.

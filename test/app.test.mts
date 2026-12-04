@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { runWeft, type ViewState, type WeftRuntime } from "../src/app.ts";
 import { newComposition } from "../src/loom.ts";
 
-async function settle() { for (let i = 0; i < 6; i++) await Promise.resolve(); }
+async function settle() { for (let i = 0; i < 14; i++) await Promise.resolve(); }
 type InputHandler = Parameters<WeftRuntime["onInput"]>[0];
 
 function harness(initial: string | null = null) {
@@ -218,7 +218,7 @@ test("New Drawing is explicit, Back cancels, and failed replacement keeps the ol
   assert.equal(JSON.parse(h.stored()!).palette, 2);
 });
 
-test("sound is off by default, rate-limited when enabled, and quiet during Auto", async () => {
+test("sound is off by default, rate-limited when enabled, and gentle in Auto", async () => {
   const muted = harness(); const cues: string[] = [];
   muted.runtime.play = async cue => { cues.push(cue); };
   muted.start(); await settle(); muted.press("ok"); muted.turn(1); await settle();
@@ -228,6 +228,28 @@ test("sound is off by default, rate-limited when enabled, and quiet during Auto"
   h.runtime.readSound = () => true;
   h.start(); await settle(); h.press("ok");
   h.press("ok"); h.turn(1); await h.advance(100); h.turn(1); h.turn(1); await settle();
-  h.press("start"); await h.advance(1500);
-  assert.deepEqual(cues, ["colour", "draw"]);
+  h.press("start"); await settle(); await h.advance(1500);
+  assert.deepEqual(cues, ["colour", "draw", "auto"]);
+  await h.advance(1000);
+  assert.deepEqual(cues, ["colour", "draw", "auto", "auto"]);
+  h.press("start"); await h.advance(3000);
+  assert.deepEqual(cues, ["colour", "draw", "auto", "auto"]);
+});
+
+test("Auto waits for its drawing to become visible and cancels the unsent cue when paused", async () => {
+  const h = harness(); const cues: string[] = [];
+  h.runtime.play = async cue => { cues.push(cue); };
+  h.runtime.readSound = () => true;
+  h.start(); await settle(); h.press("ok"); await settle();
+  let resolve!: () => void;
+  h.blockPaint(async view => {
+    if (view.composition.columns.length > 0) await new Promise<void>(r => { resolve = r; });
+  });
+  h.press("start"); await settle(); await h.advance(500);
+  assert.equal(h.view().composition.columns.length, 1);
+  assert.deepEqual(cues, []);
+  h.press("start");
+  h.blockPaint(async () => {});
+  resolve(); await settle(); await h.advance(1200);
+  assert.deepEqual(cues, []);
 });

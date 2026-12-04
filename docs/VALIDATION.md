@@ -1,5 +1,19 @@
 # Weft validation
 
+## 0.4.0 optional Auto rhythm
+
+With Drawing sound enabled in the Bar's native Setup, Auto plays a soft 36 ms
+tap once its first stitch is shown, then every four stitches. Slow display
+updates slow the rhythm too; Auto does not catch up with hidden stitches.
+Pausing cancels pending cues. The setting is still off by default, and the
+three palette saves and their formats have not changed.
+
+Node 24.21.0: 26 focused tests passed, including display acknowledgement
+and pause cancellation. Stock 1.5.1 in the pinned BUSY emulator: 50 checks
+passed, with two distinct 36 ms Auto events, then silence after pausing.
+Typecheck and package build passed. Physical speaker volume and character
+were not assessed. This is a 0.x playtest, not a catalog release.
+
 ## 0.3.0 palette separation
 
 Three slots preserve their own strokes and next colour. An older single drawing

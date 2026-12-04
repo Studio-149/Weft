@@ -8,6 +8,7 @@ target = Path(__file__).resolve().parents[1] / "src" / "sounds"
 target.mkdir(exist_ok=True)
 for name, duration, frequencies, peak in [
     ("draw", .021, (610, 1330), .11),
+    ("auto", .036, (470, 925), .072),
     ("colour", .057, (485, 729), .14),
     ("full", .112, (440, 660), .13),
 ]:

@@ -445,9 +445,15 @@ if (command === 'serve') {
       && audioEvents.some(seconds => seconds > .015 && seconds < .03));
     const beforeAutoAudio = audioEvents.length;
     await press('start');
-    await wait(1250);
+    const isAutoTap = seconds => seconds > .034 && seconds < .039;
+    const autoTaps = () => audioEvents.slice(beforeAutoAudio).filter(isAutoTap);
+    const deadline = Date.now() + 7800;
+    while (autoTaps().length < 2 && Date.now() < deadline) await wait(50);
     await press('start');
-    check('Auto steps stay quiet even when sound is enabled', audioEvents.length === beforeAutoAudio);
+    const rhythm = audioEvents.slice(beforeAutoAudio);
+    check('Auto gives two discrete soft taps and no manual cues', rhythm.length === 2 && rhythm.every(isAutoTap));
+    await wait(2400);
+    check('Pausing Auto stops its audio feedback', audioEvents.length === beforeAutoAudio + rhythm.length);
     report.audioEvents = audioEvents;
     await press('back');
     await press('up');

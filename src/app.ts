@@ -1,7 +1,7 @@
 import { WIDTH, newComposition, nextThread, restoreComposition, turn, type Composition } from "./loom.ts";
 
 export type Screen = "menu" | "options" | "confirm" | "loom";
-export type SoundCue = "draw" | "colour" | "full";
+export type SoundCue = "draw" | "colour" | "full" | "auto";
 export type SaveStatus = "saved" | "pending" | "failed" | "unavailable";
 export interface ViewState {
   composition: Composition;
@@ -30,6 +30,7 @@ export interface WeftRuntime {
 }
 
 const AUTO_MS = 500;
+const AUTO_SOUND_SPACING = 4;
 const SAVE_IDLE_MS = 1000;
 const DRAW_BACKOFF_MS = 1000;
 
@@ -56,11 +57,13 @@ export function runWeft(runtime: WeftRuntime): void {
     if (!soundEnabled || !runtime.play || soundPending || runtime.now() < nextSoundAt) return;
     soundPending = true;
     nextSoundAt = runtime.now() + 90;
-    void Promise.resolve().then(() => !stopped && runtime.play?.(cue)).catch(() => {
+    void Promise.resolve().then(() => !stopped && (cue !== "auto" || automatic) && runtime.play?.(cue)).catch(() => {
       // Audio feedback must not interfere with drawing or saving.
     }).finally(() => { soundPending = false; });
   }
   let automatic = false;
+  let autoSteps = 0;
+  let autoCueAt: number | undefined;
   let stopped = false;
   let dirty = false;
   let drawing = false;
@@ -103,6 +106,7 @@ export function runWeft(runtime: WeftRuntime): void {
 
   function pause(): void {
     automatic = false;
+    autoCueAt = undefined;
     if (autoTimer !== undefined) runtime.cancel(autoTimer);
     autoTimer = undefined;
   }
@@ -120,8 +124,13 @@ export function runWeft(runtime: WeftRuntime): void {
     redrawPending = false;
     drawing = true;
     try {
-      await runtime.draw(snapshot());
+      const frame = snapshot();
+      await runtime.draw(frame);
       reportedDrawError = false;
+      if (!stopped && automatic && frame.automatic && autoCueAt === frame.composition.columns.length) {
+        autoCueAt = undefined;
+        sound("auto");
+      }
     } catch {
       if (!reportedDrawError) runtime.report("display request failed; waiting for the next update.");
       reportedDrawError = true;
@@ -149,8 +158,10 @@ export function runWeft(runtime: WeftRuntime): void {
     if (stopped || !automatic) return;
     // If the device is still painting, wait one more beat. Never catch up with hidden columns.
     if (!drawing && drawTimer === undefined && runtime.now() >= nextDrawAt) {
-      if (turn(state, 1)) changed();
+      const moved = turn(state, 1);
+      if (moved) changed();
       if (state.columns.length === WIDTH) { pause(); persist(); sound("full"); }
+      else if (moved && autoSteps++ % AUTO_SOUND_SPACING === 0) autoCueAt = state.columns.length;
       requestDraw();
     }
     if (automatic) autoTimer = runtime.later(autoStep, AUTO_MS);
@@ -160,6 +171,7 @@ export function runWeft(runtime: WeftRuntime): void {
     if (automatic) { pause(); persist(); }
     else if (state.columns.length < WIDTH) {
       automatic = true;
+      autoSteps = 0;
       autoTimer = runtime.later(autoStep, AUTO_MS);
     } else return;
     requestDraw();

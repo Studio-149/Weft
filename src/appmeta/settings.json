@@ -5,7 +5,7 @@
     "drawing_sound": {
       "type": "boolean",
       "label": "Drawing sound",
-      "description": "Soft taps and colour cues. Auto steps stay quiet.",
+      "description": "Soft taps for drawing, colour and Auto rhythm.",
       "default": false
     }
   }

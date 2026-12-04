@@ -4,7 +4,7 @@
 
 A small pixel loom for BUSY Bar, by **Studio 149**. Turn the wheel to weave a ribbon of light, unwind it, and choose the colour of the next thread. Keep one piece on your desk and return to it later.
 
-**Current work:** 0.3.0 playtest build. Weft remains on 0.x for device testing. Version 1.0.0 is reserved for the competition submission; no entry or release has been made. The [validation record](docs/VALIDATION.md) identifies the exact build, native emulator evidence and remaining physical-device checks. [Submission status](docs/SUBMISSION.md) is recorded separately; Weft has not been published in the catalog.
+**Current work:** 0.4.0 playtest build. Weft remains on 0.x for device testing. Version 1.0.0 is reserved for the competition submission; no entry or release has been made. The [validation record](docs/VALIDATION.md) identifies the exact build, native emulator evidence and remaining physical-device checks. [Submission status](docs/SUBMISSION.md) is recorded separately; Weft has not been published in the catalog.
 
 ## Three palettes, three saved drawings
 
@@ -27,7 +27,9 @@ it was last saved under; the other two start empty.
 Turning the wheel pauses Auto. Auto draws with the selected colour, while the
 crossing ribbon alternates by design. Auto stops at 72 columns. Drawings reopen
 paused. The optional sound gives quiet feedback for manual drawing, colour
-selection and a full canvas; it does not click on each Auto step.
+selection and a full canvas. In Auto, the first visible stitch and every fourth
+stitch after it get a softer tap, roughly every two seconds at full speed.
+Pausing Auto stops the rhythm.
 
 Weft works entirely on the Bar, without an account, external service or network
 setup. If saving fails, Weft keeps the drawing open for a retry rather than
