@@ -1,5 +1,29 @@
 # Weft validation
 
+## 0.9.1: Auto interruption recovery and catalog review
+
+- Node 24, 41 focused tests, TypeScript checking, and the full official
+  stock-firmware emulator suite passed. The report recorded 78
+  checks (including three full-art capture checks) on firmware 1.5.1,
+  API 27.16.0.
+- While Auto was running, the emulator wrote a live checkpoint with 6
+  stitches. Stopping through the firmware interface preserved that exact
+  checkpoint; relaunch was paused and one reverse detent saved 5 stitches.
+  Focused tests also cover the exact four-second cadence and retry after
+  a failed checkpoint.
+- Vite 8.1.6 is pinned directly and for the BUSY CLI. The full npm dependency
+  audit found no known advisories. The capture build was 36455
+  bytes compressed.
+- Native catalog captures: [Patchwork](../screenshots/front-1.png),
+  [Diamond Rug](../screenshots/front-2.png), [Herringbone](../screenshots/front-3.png),
+  [drawing status](../screenshots/back-1.png), and
+  [pattern picker](../screenshots/back-2.png). The three art images are full
+  72-column drawings made through the real app controls on the emulator;
+  none is enlarged, composited, or generated artwork.
+- This review build has not been installed on the physical Bar. Native
+  audio events do not establish physical speaker feel.
+
+
 ## 0.9.0 tactile motifs
 
 Every detent still adds or removes one saved column. In the three denser
@@ -211,7 +235,7 @@ These are controlled unit-test failures, not claims that the physical Bar's flas
 
 ![Full loom and controls on the native rear display, enlarged eight times](emulator/13-full-kilim-back@8x.png)
 
-The native 72×16 front files selected for the catalog are [Kilim](../screenshots/front-1.png), [After Hours](../screenshots/front-2.png) and [Sea Glass](../screenshots/front-3.png). Rear images are [loom status](../screenshots/back-1.png) and [palette menu](../screenshots/back-2.png), both 160×80. Enlarged previews are for inspection. None is the generated concept board.
+The historical one-pattern listing used native Kilim, After Hours and Sea Glass front captures, plus the loom status and palette menu on the rear. The current review build replaces those five listing files with the four-pattern selection documented above.
 
 Visual review confirmed distinguishable palettes, clear over/under crossings, readable rear text and an intact rightmost system-icon margin. The original 8×8 colour and 11×11 monochrome loom icons remain appropriate and were retained.
 

@@ -29,6 +29,7 @@ function harness(initial: string | null = null) {
   return {
     runtime, frames, writes, errors, timers,
     start: () => runWeft(runtime),
+    restart: () => { timers.clear(); handler = undefined; runWeft(runtime); },
     blockPaint: (value: typeof paint) => { paint = value; },
     failWrites: (value: boolean) => { writeFails = value; },
     view: () => frames.at(-1)!,
@@ -77,6 +78,33 @@ test("a quiet interval coalesces saves, while animation writes once at deliberat
   assert.equal(JSON.parse(h.stored()!).columns.length, 15);
   await h.advance(5000);
   assert.equal(h.writes.length, 2);
+});
+
+test("continuous Auto checkpoints before interruption and reopens paused", async () => {
+  const h = harness(); h.start(); await settle(); h.press("ok"); h.press("ok"); await settle();
+  h.press("start"); await settle(); await h.advance(3999);
+  assert.equal(h.writes.length, 0);
+  await h.advance(4501);
+  assert.equal(h.writes.length, 2);
+  assert.equal(h.view().composition.columns.length, 17);
+  assert.equal(JSON.parse(h.stored()!).columns.length, 16);
+  h.restart(); await settle(); h.press("ok"); h.press("ok"); await settle();
+  assert.equal(h.view().automatic, false);
+  assert.equal(h.view().composition.columns.length, 16);
+  await h.advance(5000);
+  assert.equal(h.view().composition.columns.length, 16);
+});
+
+test("Auto checkpoint failure retries at the next interval and keeps the open canvas", async () => {
+  const h = harness(); h.start(); await settle(); h.press("ok"); h.press("ok"); await settle();
+  h.failWrites(true); h.press("start"); await settle(); await h.advance(7000);
+  assert.equal(h.writes.length, 1);
+  assert.equal(h.view().saveStatus, "failed");
+  assert.equal(h.view().composition.columns.length, 14);
+  h.failWrites(false); await h.advance(1000);
+  assert.equal(h.writes.length, 2);
+  assert.equal(h.view().saveStatus, "saved");
+  assert.equal(JSON.parse(h.stored()!).columns.length, 16);
 });
 
 test("storage failure is visible, retains the piece and does not retry in a loop", async () => {

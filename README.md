@@ -4,7 +4,7 @@
 
 A small pixel loom for BUSY Bar, by **Studio 149**. Turn the wheel to weave a ribbon of light, unwind it, and choose the colour of the next thread. Keep one piece on your desk and return to it later.
 
-**Current work:** 0.9.0 playtest build. Weft remains on 0.x for device testing. Version 1.0.0 is reserved for the competition submission; no entry or release has been made. The [validation record](docs/VALIDATION.md) identifies the exact build, native emulator evidence and remaining physical-device checks. [Submission status](docs/SUBMISSION.md) is recorded separately; Weft has not been published in the catalog.
+**Current work:** 0.9.1 review build. Weft remains on 0.x for device testing. Version 1.0.0 is reserved for the authorized competition submission; no entry or release has been made. See [validation](docs/VALIDATION.md) and [submission status](docs/SUBMISSION.md).
 
 ## Three palettes, four patterns, twelve drawing slots
 
@@ -30,8 +30,9 @@ Existing Original and Diamond Rug drawings stay where they were.
 | Drawing options / palette picker | Back | Return to the palette picker / exit Weft |
 
 Turning the wheel pauses Auto. Auto draws with the selected colour, while the
-crossing ribbon alternates by design. Auto stops at 72 columns. Drawings reopen
-paused. The optional sound gives quiet feedback for manual drawing, colour
+crossing ribbon alternates by design. Auto stops at 72 columns, checkpoints about
+every four seconds while it is weaving, and saves when paused normally. Drawings
+reopen paused. The optional sound gives quiet feedback for manual drawing, colour
 selection and a full canvas. In Auto, every visible stitch gets a crisp clack,
 with a higher clack in place of the usual one when the crossing ribbon changes
 colour in Original. On Diamond Rug, Herringbone and Patchwork, the shuttle

@@ -1,26 +1,31 @@
 # Unsubmitted catalog PR draft
 
-Suggested title: **Add Weft — a pixel loom for BUSY Bar**
+Suggested title: **Add Weft: a pixel loom for BUSY Bar**
 
-This draft is stored for review. It is not a submission or an author attestation. The [prepared manifest](catalog-manifest.yml) pins tested source `4877dffdd35a74b8cd8e4d88095395996c727bc8`. Complete the checklist from the user's session authorization and actual results before posting.
-
----
+This draft is not a submission or an author attestation. Refresh the
+[review manifest](catalog-manifest.yml) with the verified 1.0.0 source SHA
+only after the release gate in [SUBMISSION.md](SUBMISSION.md). Fill the
+checkboxes from evidence and the entrant's own decisions before posting.
 
 # Weft
 
-Weft turns the BUSY Bar wheel into a small pixel loom. Weave and unwind a finite ribbon, choose the next thread, and recolour the same composition with Kilim, After Hours or Sea Glass. Automatic weaving pauses at the edge, and one saved piece survives relaunch with animation paused.
+Weft turns the BUSY Bar wheel into a pixel loom. Weave and unwind Original,
+Diamond Rug, Herringbone or Patchwork in Kilim, After Hours or Sea Glass.
+Each combination has its own drawing. The denser patterns visibly lock
+into place with an optional matching clack. Auto stitches at a steady
+pace, checkpoints as it goes, stops at a full canvas, and reopens paused.
 
-This first release belongs in **Art**. It works offline, uses the default 128 KiB heap and needs no account or external service. The rear display provides palette, thread, progress and control feedback.
-
-The source, license, lockfile, original icons and real native screenshots are in [Studio-149/Weft](https://github.com/Studio-149/Weft). The submission manifest pins the exact tested source commit. The [validation record](https://github.com/Studio-149/Weft/blob/main/docs/VALIDATION.md) distinguishes official-emulator evidence from physical-device review.
+**Art** is the category. Weft works offline without an account or external
+service. The rear screen shows the next colour, progress and controls.
 
 # Verification
 
-- 21 focused tests, TypeScript checking and direct official build passed.
-- 37 native checks passed on the official emulator with stock firmware 1.5.1 / API 27.16.0, including exact wheel history, both boundaries, auto-stop/resume, palette preservation, persistence and malformed-save recovery.
-- Local catalog preflight: 54 passes, zero failures and zero warnings.
-- Fresh [GitHub CI passed](https://github.com/Studio-149/Weft/actions/runs/47232690676).
-- Physical-device colour and wheel feel have not been tested.
+The public [Studio-149/Weft](https://github.com/Studio-149/Weft) repository
+ships MIT-licensed source, a committed npm lockfile, original icons
+and synthesized sounds, and native screenshots from the official emulator.
+See [VALIDATION.md](VALIDATION.md) for what was verified on the review build.
+Before sending, add the final pinned source URL, its successful CI run,
+the exact release preflight, and any separate physical-device evidence.
 
 # Author checklist
 
@@ -34,4 +39,9 @@ The source, license, lockfile, original icons and real native screenshots are in
 
 # AI usage
 
-**Fully AI-generated:** AI generated the implementation, tests, documentation and original pixel artwork under Studio 149's direction. The code maintains a bounded 72-column composition, renders interlaced threads on the front display, shows controls and state on the rear, handles wheel/button input, schedules gentle automatic weaving and validates/persists one local composition. The generated concept board is separate design exploration; it is not packaged with the app or used as a catalog screenshot. Screenshots come from the official emulator and correspond to the tested source candidate.
+**Fully AI-generated:** AI generated Weft's source, tests, documentation,
+pixel artwork, and sound synthesis under Studio 149's direction. The code
+renders twelve separate drawing slots across four patterns, handles the
+wheel and buttons, saves locally, and synchronizes optional sounds with
+the visible weave. The screenshots are native BUSY Bar emulator captures,
+not AI-generated or composited images.

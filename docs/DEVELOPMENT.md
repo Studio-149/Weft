@@ -30,15 +30,23 @@ The smoke check typechecks the source, builds `dist/dev.studio149.weft.tgz`, sta
 | BUSY CLI | `0.6.0` |
 | BUSY library | `0.21.1` |
 | TypeScript | `6.0.3` |
-| Vite | `8.1.4` |
+| Vite | `8.1.6` |
 | Official emulator | `v0.1.0-beta.8` |
 | Emulator commit | `dc97750700d5a8921d7b34a598b786bbd9381139` |
 | Firmware | `1.5.1` |
 | Firmware API / minimum app API | `27.16.0` |
 
-The exact app dependencies live in `package.json` and `package-lock.json`; the setup and smoke checks use `scripts/versions.json`. Change the related pins together and verify the resulting package in the emulator. This repository's emulator baseline is independent of the private Lab and Lights Out; preparing Weft does not upgrade either existing project.
+The exact app dependencies live in `package.json` and `package-lock.json`; the setup and smoke checks use `scripts/versions.json`. The app and the CLI resolve the same patched Vite version via the npm override. Change the related pins together and verify the resulting package in the emulator. This repository's emulator baseline is independent of the private Lab and Lights Out; preparing Weft does not upgrade either existing project.
 
 TypeScript is a source language here. The BUSY build produces the JavaScript app archive installed by the firmware. Node, npm, Vite and the emulator are development tools and are not shipped inside the app.
+
+## Catalog captures
+
+Run `WEFT_CAPTURE_CATALOG=1 npm run smoke` to capture complete Patchwork,
+Herringbone and Diamond Rug designs through the actual wheel and button
+paths. Only native `*-front.png` and `*-back.png` files are eligible;
+the generated `@8x` views are only for inspection. Select the catalog images
+in `screenshots/` and verify their provenance in the smoke report.
 
 ## Commands
 

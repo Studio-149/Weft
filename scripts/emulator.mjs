@@ -586,6 +586,71 @@ if (command === 'serve') {
     await press('back');
     await wait(350);
     await outcome('new-drawing-exit', true);
+
+    since = Date.now();
+    await runNode([cli, 'app', 'run', '--addr', address]); await wait(900);
+    await press('ok'); await press('ok');
+    await press('start');
+    const checkpointDeadline = Date.now() + 7800;
+    let checkpoint;
+    do {
+      checkpoint = await savedComposition('auto-checkpoint');
+      if (checkpoint.columns.length > 0) break;
+      await wait(100);
+    } while (Date.now() < checkpointDeadline);
+    // The timer is time-based; slow frames can legitimately reduce stitch
+    // count. Focused fake-clock tests give the exact eight-stitch cadence.
+    const checkpointCount = checkpoint.columns.length;
+    const checkpointColumns = Array(checkpointCount).fill(0);
+    check('Continuous Auto persists the first checkpoint without pause or exit',
+      checkpointCount > 0 && checkpointCount <= 9 && hasComposition(checkpoint, checkpointColumns, 0));
+    // Stop from the firmware API, not Back/Start: the app gets no in-app save action.
+    await runNode([cli, 'app', 'stop', '--addr', address]);
+    await wait(250);
+    await outcome('interrupted-auto-exit', true);
+    check('Forced stop leaves the exact Auto checkpoint intact',
+      hasComposition(await savedComposition('after-auto-interruption'), checkpointColumns, 0));
+    since = Date.now();
+    await runNode([cli, 'app', 'run', '--addr', address]); await wait(900);
+    await press('ok'); await press('ok');
+    const reopenedCheckpoint = await readFrames();
+    await wait(1200);
+    const pausedCheckpoint = await readFrames();
+    check('Auto checkpoint relaunches paused on both displays',
+      !reopenedCheckpoint.front.equals(empty.front)
+      && reopenedCheckpoint.front.equals(pausedCheckpoint.front)
+      && reopenedCheckpoint.back.equals(pausedCheckpoint.back));
+    await press('down'); await wait(1200);
+    check('The reopened loom unwinds from exactly the persisted checkpoint',
+      hasComposition(await savedComposition('unwind-after-checkpoint'), checkpointColumns.slice(1), 0));
+
+    if (process.env.WEFT_CAPTURE_CATALOG === '1') {
+      // Make complete, varied designs through the normal controls, not injected images.
+      async function fillCatalog(stage, pattern, palette, sections) {
+        await press('back'); await press('up'); await press('ok'); await press('ok');
+        for (const [i, columns] of sections.entries()) {
+          if (i) await press('ok');
+          await press('up', columns);
+        }
+        await capture(stage);
+        const path = `/ext/apps_data/jsrunner/${manifest.id}.localstorage.json`;
+        const slot = JSON.parse(await getText(server.url, `/api/storage/read?path=${encodeURIComponent(path)}`));
+        const actual = JSON.parse(slot.data[`drawing-v3-${pattern}-${palette}`]);
+        const expected = sections.flatMap((n, i) => Array(n).fill(i % 3));
+        check(`${pattern}: complete catalog image is a real saved 72-column drawing`,
+          actual.pattern === pattern && hasComposition(actual, expected, (sections.length - 1) % 3, palette));
+      }
+      await press('back'); await press('down'); await press('ok'); await press('down'); await press('ok');
+      await fillCatalog('catalog-patchwork', 'patchwork', 0, [18, 18, 18, 18]);
+      await press('back'); await press('back'); await press('up'); await press('ok'); await press('up', 2); await press('ok');
+      await fillCatalog('catalog-herringbone', 'herringbone', 1, [16, 16, 16, 16, 8]);
+      await press('back'); await press('back'); await press('up'); await press('ok'); await press('up');
+      await capture('catalog-pattern-picker');
+      await press('ok');
+      await fillCatalog('catalog-diamond-rug', 'rug', 2, [18, 18, 18, 18]);
+    }
+    await press('back'); await press('back'); await press('back'); await wait(350);
+    await outcome('checkpoint-smoke-exit', true);
     report.passed = true;
   } catch (error) {
     report.error = String(error?.message || error);

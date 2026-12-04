@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.9.1 — Auto checkpoints
+
+- Save about every four seconds while Auto is weaving, in addition to the
+  existing idle, pause, Back and completion saves.
+- Resume a checkpoint paused after interruption. Preserve the four patterns,
+  twelve drawing slots, wheel controls and sound timing.
+- Patch Vite to 8.1.6 for development and enable hosted CI on the review branch.
+- Refresh the catalog copy and native screenshots for the four-pattern app.
+
 ## 0.9.0 — Tactile motifs
 
 - Diamond Rug, Herringbone and Patchwork have a moving shuttle and visible

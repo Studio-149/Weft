@@ -37,6 +37,7 @@ export interface WeftRuntime {
 
 const AUTO_MS = 500;
 const SAVE_IDLE_MS = 1000;
+const AUTO_CHECKPOINT_MS = 4000;
 const DRAW_BACKOFF_MS = 1000;
 
 export function runWeft(runtime: WeftRuntime): void {
@@ -71,6 +72,7 @@ export function runWeft(runtime: WeftRuntime): void {
     }).finally(() => { soundPending = false; });
   }
   let automatic = false;
+  let nextAutoCheckpointAt = 0;
   let autoCue: { column: number; sound: "auto" | "auto-accent" | "full" } | undefined;
   let stayedVisible = 0;
   let loomSession = 0;
@@ -188,6 +190,12 @@ export function runWeft(runtime: WeftRuntime): void {
         const column = state.columns.length;
         changed();
         if (column === WIDTH) { pause(); persist(); }
+        else if (runtime.now() >= nextAutoCheckpointAt) {
+          // Continuous Auto never reaches the idle debounce. Bound the loss on
+          // interruption without writing every stitch or retrying failed writes in a loop.
+          nextAutoCheckpointAt = runtime.now() + AUTO_CHECKPOINT_MS;
+          persist();
+        }
         if (state.pattern) pendingStitch = { column, source: "auto" };
         else autoCue = { column, sound: column === WIDTH ? "full"
           : crossingColourChanged(state.columns, column - 1) ? "auto-accent" : "auto" };
@@ -201,6 +209,7 @@ export function runWeft(runtime: WeftRuntime): void {
     if (automatic) { pause(); persist(); }
     else if (state.columns.length < WIDTH) {
       automatic = true;
+      nextAutoCheckpointAt = runtime.now() + AUTO_CHECKPOINT_MS;
       autoTimer = runtime.later(autoStep, AUTO_MS);
     } else return;
     requestDraw();
