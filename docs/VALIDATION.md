@@ -1,5 +1,14 @@
 # Weft validation
 
+## 0.5.0 tactile Auto feedback
+
+Optional Auto sound plays a short 27 ms clack once its stitch is drawn, with
+a different cue at the full edge. In the native smoke run each new Auto
+column matched one observed audio event, with no additional events after
+pausing. Focused tests cover muted Auto, slow draws, cancellation and the
+last rendered stitch. The new sound has a sharper initial transient without
+any global volume changes. A real-device listening check remains separate.
+
 ## 0.4.0 optional Auto rhythm
 
 With Drawing sound enabled in the Bar's native Setup, Auto plays a soft 36 ms

@@ -30,7 +30,6 @@ export interface WeftRuntime {
 }
 
 const AUTO_MS = 500;
-const AUTO_SOUND_SPACING = 4;
 const SAVE_IDLE_MS = 1000;
 const DRAW_BACKOFF_MS = 1000;
 
@@ -62,8 +61,7 @@ export function runWeft(runtime: WeftRuntime): void {
     }).finally(() => { soundPending = false; });
   }
   let automatic = false;
-  let autoSteps = 0;
-  let autoCueAt: number | undefined;
+  let autoCue: { column: number; sound: "auto" | "full" } | undefined;
   let stopped = false;
   let dirty = false;
   let drawing = false;
@@ -106,7 +104,7 @@ export function runWeft(runtime: WeftRuntime): void {
 
   function pause(): void {
     automatic = false;
-    autoCueAt = undefined;
+    autoCue = undefined;
     if (autoTimer !== undefined) runtime.cancel(autoTimer);
     autoTimer = undefined;
   }
@@ -127,9 +125,10 @@ export function runWeft(runtime: WeftRuntime): void {
       const frame = snapshot();
       await runtime.draw(frame);
       reportedDrawError = false;
-      if (!stopped && automatic && frame.automatic && autoCueAt === frame.composition.columns.length) {
-        autoCueAt = undefined;
-        sound("auto");
+      if (!stopped && screen === "loom" && frame.screen === "loom" && autoCue?.column === frame.composition.columns.length) {
+        const cue = autoCue.sound;
+        autoCue = undefined;
+        sound(cue);
       }
     } catch {
       if (!reportedDrawError) runtime.report("display request failed; waiting for the next update.");
@@ -158,10 +157,13 @@ export function runWeft(runtime: WeftRuntime): void {
     if (stopped || !automatic) return;
     // If the device is still painting, wait one more beat. Never catch up with hidden columns.
     if (!drawing && drawTimer === undefined && runtime.now() >= nextDrawAt) {
-      const moved = turn(state, 1);
-      if (moved) changed();
-      if (state.columns.length === WIDTH) { pause(); persist(); sound("full"); }
-      else if (moved && autoSteps++ % AUTO_SOUND_SPACING === 0) autoCueAt = state.columns.length;
+      // Retry an unacknowledged stitch instead of adding another behind it.
+      if (!autoCue && turn(state, 1)) {
+        const column = state.columns.length;
+        changed();
+        if (column === WIDTH) { pause(); persist(); }
+        autoCue = { column, sound: column === WIDTH ? "full" : "auto" };
+      }
       requestDraw();
     }
     if (automatic) autoTimer = runtime.later(autoStep, AUTO_MS);
@@ -171,7 +173,6 @@ export function runWeft(runtime: WeftRuntime): void {
     if (automatic) { pause(); persist(); }
     else if (state.columns.length < WIDTH) {
       automatic = true;
-      autoSteps = 0;
       autoTimer = runtime.later(autoStep, AUTO_MS);
     } else return;
     requestDraw();

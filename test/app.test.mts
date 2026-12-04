@@ -218,10 +218,11 @@ test("New Drawing is explicit, Back cancels, and failed replacement keeps the ol
   assert.equal(JSON.parse(h.stored()!).palette, 2);
 });
 
-test("sound is off by default, rate-limited when enabled, and gentle in Auto", async () => {
+test("sound is off by default, rate-limited when enabled, and plays once per visible Auto stitch", async () => {
   const muted = harness(); const cues: string[] = [];
   muted.runtime.play = async cue => { cues.push(cue); };
   muted.start(); await settle(); muted.press("ok"); muted.turn(1); await settle();
+  muted.press("start"); await muted.advance(1500);
   assert.deepEqual(cues, []);
   const h = harness();
   h.runtime.play = muted.runtime.play;
@@ -229,11 +230,11 @@ test("sound is off by default, rate-limited when enabled, and gentle in Auto", a
   h.start(); await settle(); h.press("ok");
   h.press("ok"); h.turn(1); await h.advance(100); h.turn(1); h.turn(1); await settle();
   h.press("start"); await settle(); await h.advance(1500);
-  assert.deepEqual(cues, ["colour", "draw", "auto"]);
+  assert.deepEqual(cues, ["colour", "draw", ...Array(3).fill("auto")]);
   await h.advance(1000);
-  assert.deepEqual(cues, ["colour", "draw", "auto", "auto"]);
+  assert.deepEqual(cues, ["colour", "draw", ...Array(5).fill("auto")]);
   h.press("start"); await h.advance(3000);
-  assert.deepEqual(cues, ["colour", "draw", "auto", "auto"]);
+  assert.deepEqual(cues, ["colour", "draw", ...Array(5).fill("auto")]);
 });
 
 test("Auto waits for its drawing to become visible and cancels the unsent cue when paused", async () => {
@@ -252,4 +253,23 @@ test("Auto waits for its drawing to become visible and cancels the unsent cue wh
   h.blockPaint(async () => {});
   resolve(); await settle(); await h.advance(1200);
   assert.deepEqual(cues, []);
+});
+
+test("Auto plays the distinct full cue only after its last frame is acknowledged", async () => {
+  const h = harness(JSON.stringify({...newComposition(), columns: Array(71).fill(0)}));
+  const cues: string[] = [];
+  h.runtime.play = async cue => { cues.push(cue); };
+  h.runtime.readSound = () => true;
+  h.start(); await settle(); h.press("ok"); await settle();
+  let resolve!: () => void;
+  h.blockPaint(async view => {
+    if (view.composition.columns.length === 72) await new Promise<void>(r => { resolve = r; });
+  });
+  h.press("start"); await settle(); await h.advance(500);
+  assert.equal(h.view().composition.columns.length, 72);
+  assert.equal(h.view().automatic, false);
+  assert.deepEqual(cues, []);
+  h.blockPaint(async () => {});
+  resolve(); await settle(); await h.advance(1600);
+  assert.deepEqual(cues, ["full"]);
 });

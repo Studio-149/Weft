@@ -5,7 +5,7 @@
     "drawing_sound": {
       "type": "boolean",
       "label": "Drawing sound",
-      "description": "Soft taps for drawing, colour and Auto rhythm.",
+      "description": "Drawing and colour sounds, plus a clack for each Auto stitch.",
       "default": false
     }
   }

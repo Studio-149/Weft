@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.0 — tactile Auto feedback
+
+- One crisp clack per visible Auto stitch instead of intermittent soft taps. The completion cue follows the last rendered stitch.
+- Pausing Auto stops new clacks. Drawing sound stays optional in native Setup, and saves are unchanged.
+
 ## 0.4.0 — optional Auto rhythm
 
 - Auto plays a soft tap after its first visible stitch and every four stitches thereafter when Drawing sound is on. Pausing stops the rhythm.
