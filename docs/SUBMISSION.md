@@ -23,13 +23,15 @@ The preflight JSON records the official tool's output before the compatibility s
 
 ## Rebuild the submission files
 
-Start from the public source commit identified by the prepared manifest. From a clean checkout, use Node 24 and the app's [documented setup](DEVELOPMENT.md). Run:
+In a clean checkout of the [pinned source commit](https://github.com/Studio-149/Weft/commit/e523ac1c6944d98fe3219b881f2dd4526ed062d0), use Node 24. Restore the dependencies and emulator, build the installable archive, then prepare the catalog files. [Development setup](DEVELOPMENT.md)
 
 ```sh
+npm run setup
+npm run build
 npm run catalog:prepare
 ```
 
-This runs the pinned official emulator's full local submission preflight, checks the source URL and commit, then adds all four control descriptions from `docs/catalog-controls.json` to the generated manifest. Emulator beta.8 predates the catalog's button descriptions and only accepts its older listing fields in `catalog.json`. The command also places the current author checklist and AI disclosure in `submission/PR-DESCRIPTION.md`. It writes local files. To compare a regenerated manifest with the maintained release copy, use the version of `docs/catalog-manifest.yml` on the main branch.
+This runs the pinned official emulator's full local submission preflight, checks the source URL and commit, then adds all four control descriptions from `docs/catalog-controls.json` to the generated manifest. Emulator beta.8 predates the catalog's button descriptions and only accepts its older listing fields in `catalog.json`. The command also places the current author checklist and AI disclosure in `submission/PR-DESCRIPTION.md`. A fresh checkout using these three commands reproduced the maintained manifest and PR body byte-for-byte. The command writes local files under `submission/`.
 
 The catalog builds the pinned public source with the official BUSY CLI and the committed npm lockfile. The private Lab and a prebuilt archive are unnecessary. Native screenshots live under `screenshots/` at that commit. Keep the repository public and retain published source commits.
 
