@@ -1,0 +1,21 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { createDrawingStorage } from "../src/storage.ts";
+import { newComposition } from "../src/loom.ts";
+
+test("the legacy drawing migrates to its own palette, and a reset cannot clear another palette", () => {
+  const values = new Map<string, string>();
+  const legacy = { ...newComposition(), palette: 2, thread: 1, columns: [2, 1, 0] };
+  values.set("composition-v1", JSON.stringify(legacy));
+  const adapter = createDrawingStorage({ getItem: key => values.get(key) ?? null, setItem: (key, value) => void values.set(key, value) });
+  assert.deepEqual(JSON.parse(adapter.read()!), legacy);
+  assert.deepEqual(JSON.parse(adapter.readPalette(0)!).columns, []);
+  assert.deepEqual(JSON.parse(adapter.readPalette(1)!).columns, []);
+  adapter.write(JSON.stringify({ ...newComposition(), palette: 0, columns: [0, 0] }));
+  adapter.write(JSON.stringify({ ...newComposition(), palette: 2 }));
+  assert.deepEqual(JSON.parse(adapter.readPalette(2)!).columns, []);
+  assert.deepEqual(JSON.parse(adapter.readPalette(0)!).columns, [0, 0]);
+  assert.deepEqual(JSON.parse(values.get("composition-v1")!), legacy);
+  adapter.selectPalette(0);
+  assert.deepEqual(JSON.parse(adapter.read()!).columns, [0, 0]);
+});

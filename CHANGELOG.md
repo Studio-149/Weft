@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0 — separate palette drawings
+
+- Restored the colourful Kilim, After Hours and Sea Glass picker.
+- Gave each palette independent drawing and colour state; the earlier saved drawing opens under its original palette.
+- Moved Drawing sound into the stock BUSY Bar Setup.
+- Moved Start Fresh into the chosen drawing’s options. Cancelling leaves it intact; accepting cannot erase another palette.
+
 ## 0.2.0 — clearer first use
 
 - Added a Draw-first menu and an on-device `TURN TO DRAW` cue.

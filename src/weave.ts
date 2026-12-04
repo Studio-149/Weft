@@ -52,7 +52,7 @@ export function weaveBitmap(state: Composition, menu: boolean): string {
     let row = "";
     for (let x = 0; x < WIDTH; x += 1) {
       if (menu) {
-        if (x >= 36) row += wovenPixel(x - 36, y, 0);
+        if (x >= 36) { const i = x - 36; row += wovenPixel(i, y, state.columns[i] ?? state.thread); }
         else if (y >= 13 && y <= 14 && x >= 3 && x <= 22 && (x - 3) % 8 < 4) {
           row += Math.floor((x - 3) / 8) === state.palette ? "0" : ":";
         } else row += ".";

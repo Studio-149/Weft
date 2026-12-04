@@ -2,53 +2,50 @@ import type { device } from "@shared/device";
 import { PALETTES, WIDTH, type Composition } from "./loom.ts";
 import { weaveBitmap } from "./weave.ts";
 
-import type { MenuItem, SaveStatus, Screen } from "./app.ts";
+import type { SaveStatus, Screen } from "./app.ts";
 
 type Elements = Parameters<typeof device.DisplayDraw>[0]["elements"];
 const BLANK = ["! XPM2", "72 16 1 1", ". c #000000", ...Array(16).fill(".".repeat(72))].join("\n");
-const menuInfo = {
-  draw: ["DRAW", "Keep drawing"],
-  palette: ["PALETTE", "Recolour this drawing"],
-  new: ["NEW DRAW", "Start a blank drawing"],
-  sound: ["SOUND", "Optional soft clicks"],
-};
+const SHORT = ["KILIM", "NIGHT", "SEA"];
 
-/** Stable IDs and types; the rightmost 12 rear pixels stay with the system. */
 export function frame(state: Composition, screen: Screen, automatic: boolean, saveStatus: SaveStatus = "saved",
-  menuItem: MenuItem = "draw", soundEnabled = false, clearFailed = false): Elements {
+  picker = state.palette, clearFailed = false, restartSelected = false): Elements {
   const loom = screen === "loom";
-  const paletteMenu = screen === "palette";
-  const confirm = screen === "confirm";
   const home = screen === "menu";
+  const paletteMenu = home;
+  const confirm = screen === "confirm";
+  const options = screen === "options";
   const palette = PALETTES[state.palette];
   const count = state.columns.length;
   const empty = loom && count === 0;
-  let frontTitle = loom ? (empty ? "TURN TO DRAW" : " ") : paletteMenu ? "COLOR" : confirm ? "CLEAR?" : menuInfo[menuItem][0];
-  if (empty && automatic) frontTitle = "AUTO DRAW";
-  if (home && menuItem === "sound") frontTitle = soundEnabled ? "SOUND ON" : "SOUND OFF";
-  const title = loom ? palette.name.toUpperCase() : confirm ? "NEW DRAWING?" : paletteMenu ? "PALETTE" :
-    menuItem === "new" ? "NEW DRAWING" : menuInfo[menuItem][0];
-  const detail = loom ? "NEXT" : confirm ? "Replaces this drawing" : paletteMenu ? palette.name :
-    menuItem === "draw" && count === 0 ? "Start drawing" : menuInfo[menuItem][1];
+  let frontTitle = "SETUP";
+  if (loom) frontTitle = empty ? (automatic ? "AUTO DRAW" : "TURN TO DRAW") : " ";
+  else if (paletteMenu) frontTitle = SHORT[picker];
+  else if (confirm) frontTitle = "CLEAR?";
+  else if (options) frontTitle = restartSelected ? "START FRESH" : "RESUME";
+  const title = loom || paletteMenu ? palette.name.toUpperCase() : confirm ? "START FRESH?" : options ? "DRAWING" : "SETUP";
+  const detail = loom ? "NEXT" : confirm ? `Clear ${palette.name} only` :
+    options ? palette.name : paletteMenu ? (count ? `Saved drawing  ${count}/72` : "Empty drawing") : "Sound";
   let headerStatus = loom ? (count === WIDTH ? "FULL" : automatic ? "AUTO" : "MANUAL") :
-    paletteMenu ? `${state.palette + 1}/3` : home ? `${(["draw", "palette", "new", "sound"] as MenuItem[]).indexOf(menuItem) + 1}/4` : " ";
-  const hints = loom ? ["RIGHT Add / LEFT Undo", "OK    Next colour", "START Auto / BACK Menu"] :
-    confirm ? ["OK    Clear and start", "BACK  Keep drawing", clearFailed ? "Not cleared. Try again." : "Palette stays the same"] :
-    paletteMenu ? ["TURN  Choose a palette", "Same drawing, new colours", "OK Draw / BACK Menu"] :
-    ["TURN  More options", menuItem === "sound" ? (soundEnabled ? "OK    Turn sound off" : "OK    Turn sound on") : "OK    Select", "BACK  Save & exit"];
-  if (loom && count === WIDTH) hints[0] = "LEFT Undo / BACK Menu";
+    home ? `${picker + 1}/3` : " ";
+  const hints = loom ? ["RIGHT Add / LEFT Undo", "OK    Next colour", "START Auto / BACK Options"] :
+    confirm ? ["OK    Clear and start", "BACK  Cancel", clearFailed ? "Not cleared. Try again." : "Other drawings stay saved"] :
+    options ? [restartSelected ? "   Resume" : ">  Resume", restartSelected ? ">  Start Fresh" : "   Start Fresh", "OK Select / BACK Palettes"] :
+    paletteMenu ? ["TURN  Choose a palette", count ? "OK / START  Resume" : "OK / START  Draw", "BACK  Save & exit"] :
+    ["BACK  Palettes", "", ""];
+  if (loom && count === WIDTH) hints[0] = "FULL  BACK for Start Fresh";
   if (saveStatus === "failed") {
     headerStatus = "UNSAVED";
-    if (home) hints[2] = "BACK  Retry save";
-    else if (loom) hints[2] = "UNSAVED: Back retries";
+    hints[2] = "BACK  Retry save";
   } else if (saveStatus === "unavailable") {
     headerStatus = "LOAD FAILED";
-    if (home) hints[2] = "Old drawing not changed";
+    if (paletteMenu) hints[1] = "OK    Open recovery";
   }
+  const compact = empty || frontTitle.length > 8 || paletteMenu;
 
   const elements: Elements = [
     { type: "xpmbitmap", id: "weave", data: loom && !empty ? weaveBitmap(state, false) : paletteMenu ? weaveBitmap(state, true) : BLANK, x: 0, y: 0, z_index: 0 },
-    { type: "text", id: "front-title", text: frontTitle, font: empty || frontTitle.length > 8 ? "small" : "bold", color: "#F6F1E7FF", align: paletteMenu ? "top_left" : "top_mid", x: paletteMenu ? 2 : 36, y: empty || frontTitle.length > 8 ? 4 : 2, z_index: 1 },
+    { type: "text", id: "front-title", text: frontTitle, font: compact ? "small" : "bold", color: paletteMenu ? palette.colors[0] + "FF" : "#F6F1E7FF", align: paletteMenu ? "top_left" : "top_mid", x: paletteMenu ? 2 : 36, y: compact ? 4 : 2, z_index: 1 },
     { type: "rectangle", id: "back-background", display: "back", x: 0, y: 0, width: 148, height: 80, fill: "solid", fill_colors: ["#000000FF"], border_width: 0, z_index: 0 },
     { type: "text", id: "back-title", display: "back", text: title, font: "bold", color: "#FFFFFFFF", x: 2, y: 2, z_index: 1 },
     { type: "text", id: "back-status", display: "back", text: headerStatus, font: "small", color: saveStatus === "unavailable" || saveStatus === "failed" ? "#FFFFFFFF" : "#BBBBBBFF", align: "top_right", x: 144, y: 3, z_index: 1 },

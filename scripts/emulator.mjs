@@ -162,12 +162,12 @@ if (command === 'serve') {
     }
     await wait(180);
   }
-  async function savedComposition(stage) {
+  async function savedComposition(stage, palette = 0) {
     // Read our app's persisted state through the ordinary device storage API,
     // as the official emulator's app-storage tests do. This changes no state.
     const path = `/ext/apps_data/jsrunner/${manifest.id}.localstorage.json`;
     const stored = JSON.parse(await getText(server.url, `/api/storage/read?path=${encodeURIComponent(path)}`));
-    const raw = stored.data?.['composition-v1'];
+    const raw = stored.data?.[`drawing-v2-${palette}`];
     assert.equal(typeof raw, 'string', `${stage}: the composition was not persisted`);
     const composition = JSON.parse(raw);
     report.savedCompositions[stage] = composition;
@@ -210,11 +210,12 @@ if (command === 'serve') {
     since = Date.now();
     await runNode([cli, 'app', 'run', '--addr', address]);
     await wait(1250);
+    const settingsQuery = `/api/apps/settings?app_id=${manifest.id}`;
+    const settings = JSON.parse(await getText(server.url, settingsQuery));
+    check('App exposes native Setup with drawing sound off by default', settings.values?.drawing_sound === false);
     await outcome('launch');
 
     const menu = await capture('01-menu');
-    await press('up');
-    await press('ok');
     const paletteMenu = await readFrames();
     await press('up');
     await wait(1250);
@@ -260,8 +261,9 @@ if (command === 'serve') {
       && hasComposition(savedPaused, [...Array(12).fill(0), ...Array(savedPaused.columns.length - 12).fill(1)], 1));
     await press('back');
     const returnMenu = await capture('08-return-menu');
-    check('Back returns to the main menu', !paused.back.equals(returnMenu.back));
+    check('Back opens drawing options', !paused.back.equals(returnMenu.back));
     await outcome('back-to-menu');
+    await press('back');
     await press('back');
     await wait(350);
     await outcome('back-exit', true);
@@ -342,37 +344,38 @@ if (command === 'serve') {
       full.front.equals(resumed.front) && full.back.equals(resumed.back)
       && hasComposition(await savedComposition('full-resumed'), fullColumns, 2));
 
-    let previousPaletteFront = full.front;
-    for (const [palette, name, stage] of [[1, 'After Hours', '15-full-after-hours'], [2, 'Sea Glass', '16-full-sea-glass']]) {
-      await press('back');
-      await press('up');
-      await press('ok');
-      await press('up');
-      await press('ok');
-      const recoloured = await capture(stage);
-      check(`${name} recolours the same full composition and preserves its selected thread`,
-        hasComposition(await savedComposition(stage), fullColumns, 2, palette)
-        && !previousPaletteFront.equals(recoloured.front));
-      previousPaletteFront = recoloured.front;
-    }
+    await press('back'); await press('back'); await press('up');
+    const afterHours = await capture('15-after-hours-picker');
+    check('After Hours has a different colourful picker card', !afterHours.front.equals(menu.front));
+    await press('ok'); await press('ok'); await press('up', 6); await wait(1250);
+    check('After Hours begins empty and keeps a separate history',
+      hasComposition(await savedComposition('after-hours', 1), Array(6).fill(1), 1, 1));
+    await press('back'); await press('back'); await press('up');
+    const seaGlass = await capture('16-sea-glass-picker');
+    check('Sea Glass has a third colourful picker card', !seaGlass.front.equals(afterHours.front));
+    await press('ok'); await press('up', 4); await wait(1250);
+    check('Sea Glass starts with its own empty canvas and storage',
+      hasComposition(await savedComposition('sea-glass', 2), Array(4).fill(0), 0, 2));
+    await press('back'); await press('back'); await press('up'); await press('ok');
+    check('Coming back to Kilim restores the original full drawing',
+      hasComposition(await savedComposition('kilim-reopened'), fullColumns, 2)
+      && full.front.equals((await readFrames()).front));
 
-    await press('back');
-    await press('up', 2);
-    await press('ok');
+    await press('back'); await press('up'); await press('ok');
     await capture('19-clear-confirm', false);
     await press('back');
-    check('Back cancels New Drawing without replacing the saved composition',
-      hasComposition(await savedComposition('clear-cancelled'), fullColumns, 2, 2));
-    await press('down', 2);
-    await press('ok');
+    check('Back cancels Start Fresh without replacing the saved composition',
+      hasComposition(await savedComposition('clear-cancelled'), fullColumns, 2));
+    await press('down'); await press('ok');
     await press('down', 75);
     const unwound = await capture('17-empty-boundary');
     await press('down', 2);
     await wait(1250);
     const emptyNoOp = await readFrames();
     check('Unwinding clamps at zero and further reverse detents leave it unchanged',
-      hasComposition(await savedComposition('empty-boundary'), [], 2, 2)
+      hasComposition(await savedComposition('empty-boundary'), [], 2)
       && unwound.front.equals(emptyNoOp.front) && unwound.back.equals(emptyNoOp.back));
+    await press('back');
     await press('back');
     await press('back');
     await wait(350);
@@ -384,7 +387,7 @@ if (command === 'serve') {
     const storagePath = `/ext/apps_data/jsrunner/${manifest.id}.localstorage.json`;
     const storageQuery = `path=${encodeURIComponent(storagePath)}`;
     const stored = JSON.parse(await getText(server.url, `/api/storage/read?${storageQuery}`));
-    stored.data['composition-v1'] = '{invalid composition';
+    stored.data['drawing-v2-0'] = '{invalid composition';
     await getText(server.url, `/api/storage/write?${storageQuery}`, 'POST', JSON.stringify(stored));
     since = Date.now();
     await runNode([cli, 'app', 'run', '--addr', address]);
@@ -400,8 +403,12 @@ if (command === 'serve') {
       hasComposition(await savedComposition('recovered-new-column'), [0], 0));
     await press('back');
     await press('back');
+    await press('back');
     await wait(350);
     await outcome('recovered-back-exit', true);
+    await getText(server.url, settingsQuery, 'PUT', JSON.stringify({ version: settings.version, values: { drawing_sound: true } }));
+    check('Native Setup stores the opt-in sound preference',
+      JSON.parse(await getText(server.url, settingsQuery)).values?.drawing_sound === true);
     since = Date.now();
     await runNode([cli, 'app', 'run', '--addr', address]);
     await wait(900);
@@ -430,10 +437,6 @@ if (command === 'serve') {
         if (!audioEnd.signal.aborted) throw error;
       }
     })();
-    await press('down');
-    await press('ok');
-    await capture('20-sound-on', false);
-    await press('up');
     await press('ok');
     await press('ok');
     await press('up', 3);
@@ -447,14 +450,18 @@ if (command === 'serve') {
     check('Auto steps stay quiet even when sound is enabled', audioEvents.length === beforeAutoAudio);
     report.audioEvents = audioEvents;
     await press('back');
-    await press('up', 2);
+    await press('up');
     await press('ok');
     await press('ok');
     const reset = await capture('21-new-drawing', false);
     check('Confirmed New Drawing replaces the old composition with an empty canvas',
       hasComposition(await savedComposition('clear-confirmed'), [], 0, 0)
       && reset.front.equals(empty.front));
+    check('Start Fresh leaves both other palette saves unchanged',
+      hasComposition(await savedComposition('after-hours-survived-reset', 1), Array(6).fill(1), 1, 1)
+      && hasComposition(await savedComposition('sea-glass-survived-reset', 2), Array(4).fill(0), 0, 2));
     await outcome('sound-and-new-drawing');
+    await press('back');
     await press('back');
     await press('back');
     await wait(350);

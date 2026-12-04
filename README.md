@@ -4,48 +4,34 @@
 
 A small pixel loom for BUSY Bar, by **Studio 149**. Turn the wheel to weave a ribbon of light, unwind it, and choose the colour of the next thread. Keep one piece on your desk and return to it later.
 
-**Current work:** 0.2.0 first-use improvement. Weft remains on 0.x for device testing. Version 1.0.0 is reserved for the competition submission; no entry or release has been made. The [validation record](docs/VALIDATION.md) identifies the exact build, native emulator evidence and remaining physical-device checks. [Submission status](docs/SUBMISSION.md) is recorded separately; Weft has not been published in the catalog.
+**Current work:** 0.3.0 playtest build. Weft remains on 0.x for device testing. Version 1.0.0 is reserved for the competition submission; no entry or release has been made. The [validation record](docs/VALIDATION.md) identifies the exact build, native emulator evidence and remaining physical-device checks. [Submission status](docs/SUBMISSION.md) is recorded separately; Weft has not been published in the catalog.
 
-## Three palettes, one composition
+## Three palettes, three saved drawings
 
-| Palette | Threads |
-| --- | --- |
-| Kilim | Clay, Oat, Indigo |
-| After Hours | Orchid, Cobalt, Amber |
-| Sea Glass | Jade, Mint, Pearl |
-
-The front carries the weave. The rear shows the palette, next thread, progress and controls. Palette changes recolour the existing piece; changing the active thread affects future columns.
-
-Actual native emulator output, enlarged for inspection:
-
-![Kilim weave](docs/emulator/13-full-kilim-front@8x.png)
-
-![After Hours weave](docs/emulator/15-full-after-hours-front@8x.png)
-
-![Sea Glass weave](docs/emulator/16-full-sea-glass-front@8x.png)
-
-## Controls
+Kilim, After Hours and Sea Glass each remember their own drawing and next
+colour. An existing single drawing from an older test build opens in the palette
+it was last saved under; the other two start empty.
 
 | Where | Control | Action |
 | --- | --- | --- |
-| Home | Wheel, then OK | Choose Draw, Palette, New Drawing or Sound |
-| Empty drawing | Turn right | Start drawing where the front says **TURN TO DRAW** |
+| BUSY Bar app launcher | Setup | Turn Drawing sound on or off for Weft (off by default) |
+| Palette picker | Wheel, then OK or Start | Choose a palette and open its drawing |
 | Drawing | Wheel right / left | Draw / undo one column per click |
 | Drawing | OK | Pick the next colour; previous strokes stay put |
 | Drawing | Start | Start or pause automatic drawing |
-| Palette | Turn, then OK | Recolour the same saved drawing and return to it |
-| New Drawing | OK / Back | Confirm a blank drawing / cancel and keep the old one |
-| Sound | OK | Toggle quiet clicks for this app only (off by default) |
-| Drawing / Home | Back | Save and return to Home / save and exit |
+| Drawing | Back | Save and open drawing options |
+| Drawing options | Wheel, then OK | Resume or Start Fresh |
+| Start Fresh confirmation | OK / Back | Clear this palette only / cancel |
+| Drawing options / picker | Back | Return to the palette picker / exit Weft |
 
 Turning the wheel pauses Auto. Auto draws with the selected colour, while the
-crossing ribbon alternates by design. Auto stops at 72 columns. New Drawing
-keeps the palette and replaces the old composition only after a successful
-save. Sound gives short feedback for manual drawing, colour selection and a
-full canvas; it does not click on each Auto step. An existing drawing opens
-paused, using the same save as Weft 1.0.
+crossing ribbon alternates by design. Auto stops at 72 columns. Drawings reopen
+paused. The optional sound gives quiet feedback for manual drawing, colour
+selection and a full canvas; it does not click on each Auto step.
 
-Weft works entirely on the Bar, without an account, external service or network setup. It stores one small composition locally. If saving fails, the rear shows **UNSAVED** and Back retries while keeping the piece open. Holding Back still forces an exit and discards unsaved changes. If an existing save cannot be read, browsing palettes leaves it untouched; the error menu offers an explicit **New weave** action.
+Weft works entirely on the Bar, without an account, external service or network
+setup. If saving fails, Weft keeps the drawing open for a retry rather than
+dropping the only copy.
 
 ## Develop
 

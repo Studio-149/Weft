@@ -1,5 +1,21 @@
 # Weft validation
 
+## 0.3.0 palette separation
+
+Three slots preserve their own strokes and next colour. An older single drawing
+is read under its saved palette without rewriting the legacy key. New writes
+are scoped to one slot. The picker offers colourful previews and resumes the
+selected drawing. Start Fresh is scoped to the current palette and confirms
+before clearing. Sound is exposed through native Setup and defaults off. No
+catalog submission or release is implied by installing a playtest build.
+
+Verified: 25 focused tests and 49 official native emulator checks passed.
+A separate replacement rehearsal created a Sea Glass drawing in 1.1.0,
+installed 0.3.0 over it, verified the legacy file remained unchanged, then
+confirmed that the next edit wrote only the Sea Glass slot. The emulator
+observed audio after enabling the native setting and silence during standard
+Auto steps. The physical speaker still needs a listening check.
+
 ## 0.2.0 first-use update
 
 The installed 1.0.0 playtest showed that a user could watch Auto without
