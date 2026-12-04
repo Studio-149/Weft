@@ -162,6 +162,8 @@ test("the explicit New weave action can recover from a read failure", async () =
   const h = harness("previous inaccessible composition");
   h.runtime.read = () => { throw new Error("unavailable"); };
   h.start(); await settle(); h.turn(1); await settle();
+  h.press("ok"); await settle(); h.turn(1); await settle(); h.press("back"); await settle();
+  h.press("ok"); await settle(); assert.equal(h.view().screen, "confirm");
   h.press("ok"); await h.advance(1000);
   assert.equal(h.view().screen, "loom");
   assert.equal(h.view().saveStatus, "saved");
@@ -196,4 +198,38 @@ test("ordinary buttons respond once on short, and manual input immediately pause
   assert.equal(h.view().composition.columns.length, 0);
   await h.advance(1500);
   assert.equal(h.view().composition.columns.length, 0);
+});
+
+test("New Drawing is explicit, Back cancels, and failed replacement keeps the old drawing", async () => {
+  const state = newComposition(); state.columns = [0, 1, 2]; state.palette = 2;
+  const h = harness(JSON.stringify(state)); h.start(); await settle();
+  h.turn(1); h.turn(1); h.press("ok"); await settle();
+  assert.equal(h.view().screen, "confirm");
+  h.press("start"); await settle();
+  assert.equal(h.writes.length, 0);
+  h.press("back"); await settle();
+  assert.deepEqual(h.view().composition.columns, [0, 1, 2]);
+  h.press("ok"); await settle();
+  h.failWrites(true); h.press("ok"); await settle();
+  assert.equal(h.view().clearFailed, true);
+  assert.deepEqual(JSON.parse(h.stored()!).columns, [0, 1, 2]);
+  h.failWrites(false); h.press("ok"); await settle();
+  assert.equal(h.view().screen, "loom");
+  assert.deepEqual(JSON.parse(h.stored()!).columns, []);
+  assert.equal(JSON.parse(h.stored()!).palette, 2);
+});
+
+test("sound is opted in, rate-limited, and quiet during normal automatic drawing", async () => {
+  const h = harness(); const cues: string[] = []; let enabled = false;
+  h.runtime.play = async cue => { cues.push(cue); };
+  h.runtime.readSound = () => enabled;
+  h.runtime.writeSound = value => { enabled = value; };
+  h.start(); await settle(); h.press("ok"); await settle(); h.turn(1); await settle();
+  assert.deepEqual(cues, []);
+  h.press("back"); await settle(); h.turn(-1); h.press("ok"); await settle();
+  assert.equal(enabled, true);
+  assert.deepEqual(cues, ["colour"]);
+  h.turn(1); h.press("ok"); await h.advance(100); h.turn(1); h.turn(1); await settle();
+  h.press("start"); await h.advance(1500);
+  assert.deepEqual(cues, ["colour", "draw"]);
 });

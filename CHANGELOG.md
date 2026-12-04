@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.0 — clearer first use
+
+- Added a Draw-first menu and an on-device `TURN TO DRAW` cue.
+- Separated Palette from New Drawing, which asks before replacing the current save.
+- Added optional original quiet audio with silent Auto steps and no global volume changes.
+- Preserved the existing composition and palette across upgrade.
+
 ## 1.0.0 — first release candidate
 
 - Reworked the front display into a woven textile with visible interlacing and a quiet empty canvas.

@@ -7,7 +7,7 @@ type Elements = ReturnType<typeof frame>;
 export function createPresenter(send: (elements: Elements) => Promise<unknown>): (view: ViewState) => Promise<void> {
   let acknowledged: Record<string, string> = {};
   return async view => {
-    const elements = frame(view.composition, view.screen, view.automatic, view.saveStatus);
+    const elements = frame(view.composition, view.screen, view.automatic, view.saveStatus, view.menuItem, view.soundEnabled, view.clearFailed);
     const next: Record<string, string> = {};
     const changed: Elements = [];
     for (const element of elements) {

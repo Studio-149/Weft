@@ -4,7 +4,7 @@
 
 A small pixel loom for BUSY Bar, by **Studio 149**. Turn the wheel to weave a ribbon of light, unwind it, and choose the colour of the next thread. Keep one piece on your desk and return to it later.
 
-**Current work:** 1.0.0 first-release candidate. The [validation record](docs/VALIDATION.md) identifies the exact build, native emulator evidence and remaining physical-device checks. [Submission status](docs/SUBMISSION.md) is recorded separately; Weft has not been published in the catalog.
+**Current work:** 1.1.0 first-use improvement. The prepared catalog submission still identifies the separate 1.0.0 source pin. The [validation record](docs/VALIDATION.md) identifies the exact build, native emulator evidence and remaining physical-device checks. [Submission status](docs/SUBMISSION.md) is recorded separately; Weft has not been published in the catalog.
 
 ## Three palettes, one composition
 
@@ -28,15 +28,22 @@ Actual native emulator output, enlarged for inspection:
 
 | Where | Control | Action |
 | --- | --- | --- |
-| Palette menu | Wheel | Select a palette |
-| Palette menu | OK or Start | Open the loom |
-| Loom | Wheel clockwise / counterclockwise | Weave / unwind one column per detent |
-| Loom | OK | Choose the next thread colour |
-| Loom | Start | Start or pause gentle automatic weaving |
-| Loom | Back | Pause, save and return to the palette menu |
-| Palette menu | Back | Save and exit |
+| Home | Wheel, then OK | Choose Draw, Palette, New Drawing or Sound |
+| Empty drawing | Turn right | Start drawing where the front says **TURN TO DRAW** |
+| Drawing | Wheel right / left | Draw / undo one column per click |
+| Drawing | OK | Pick the next colour; previous strokes stay put |
+| Drawing | Start | Start or pause automatic drawing |
+| Palette | Turn, then OK | Recolour the same saved drawing and return to it |
+| New Drawing | OK / Back | Confirm a blank drawing / cancel and keep the old one |
+| Sound | OK | Toggle quiet clicks for this app only (off by default) |
+| Drawing / Home | Back | Save and return to Home / save and exit |
 
-Turning the wheel pauses automatic weaving. The canvas holds 72 columns and stops when full. Unwinding removes the newest thread choices; keep unwinding to return to an empty loom. Relaunch restores the piece with automatic weaving paused.
+Turning the wheel pauses Auto. Auto draws with the selected colour, while the
+crossing ribbon alternates by design. Auto stops at 72 columns. New Drawing
+keeps the palette and replaces the old composition only after a successful
+save. Sound gives short feedback for manual drawing, colour selection and a
+full canvas; it does not click on each Auto step. An existing drawing opens
+paused, using the same save as Weft 1.0.
 
 Weft works entirely on the Bar, without an account, external service or network setup. It stores one small composition locally. If saving fails, the rear shows **UNSAVED** and Back retries while keeping the piece open. Holding Back still forces an exit and discards unsaved changes. If an existing save cannot be read, browsing palettes leaves it untouched; the error menu offers an explicit **New weave** action.
 

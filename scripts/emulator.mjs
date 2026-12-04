@@ -93,6 +93,9 @@ if (command === 'serve') {
   const dataDir = await mkdtemp(join(tmpdir(), 'studio149-weft-smoke-'));
   let server;
   let manifest;
+  const audioEnd = new AbortController();
+  const audioEvents = [];
+  let audioRead;
   let since;
 
   async function runNode(args) {
@@ -211,12 +214,15 @@ if (command === 'serve') {
 
     const menu = await capture('01-menu');
     await press('up');
+    await press('ok');
+    const paletteMenu = await readFrames();
+    await press('up');
     await wait(1250);
     const nextPalette = await readFrames();
-    check('Clockwise wheel changes the palette menu', !menu.back.equals(nextPalette.back));
+    check('Clockwise wheel changes the palette menu', !paletteMenu.back.equals(nextPalette.back));
     await press('down');
     await wait(1250);
-    check('Counterclockwise wheel restores the previous menu selection', menu.back.equals((await readFrames()).back));
+    check('Counterclockwise wheel restores the previous menu selection', paletteMenu.back.equals((await readFrames()).back));
     await press('ok');
     const empty = await capture('02-empty-loom');
     check('OK opens the loom', !menu.back.equals(empty.back));
@@ -254,7 +260,7 @@ if (command === 'serve') {
       && hasComposition(savedPaused, [...Array(12).fill(0), ...Array(savedPaused.columns.length - 12).fill(1)], 1));
     await press('back');
     const returnMenu = await capture('08-return-menu');
-    check('Back returns to the palette menu', !paused.back.equals(returnMenu.back));
+    check('Back returns to the main menu', !paused.back.equals(returnMenu.back));
     await outcome('back-to-menu');
     await press('back');
     await wait(350);
@@ -341,6 +347,8 @@ if (command === 'serve') {
       await press('back');
       await press('up');
       await press('ok');
+      await press('up');
+      await press('ok');
       const recoloured = await capture(stage);
       check(`${name} recolours the same full composition and preserves its selected thread`,
         hasComposition(await savedComposition(stage), fullColumns, 2, palette)
@@ -348,6 +356,15 @@ if (command === 'serve') {
       previousPaletteFront = recoloured.front;
     }
 
+    await press('back');
+    await press('up', 2);
+    await press('ok');
+    await capture('19-clear-confirm', false);
+    await press('back');
+    check('Back cancels New Drawing without replacing the saved composition',
+      hasComposition(await savedComposition('clear-cancelled'), fullColumns, 2, 2));
+    await press('down', 2);
+    await press('ok');
     await press('down', 75);
     const unwound = await capture('17-empty-boundary');
     await press('down', 2);
@@ -385,11 +402,70 @@ if (command === 'serve') {
     await press('back');
     await wait(350);
     await outcome('recovered-back-exit', true);
+    since = Date.now();
+    await runNode([cli, 'app', 'run', '--addr', address]);
+    await wait(900);
+    const stream = await fetch(`${server.url}/_emu/events`, { signal: audioEnd.signal });
+    assert.equal(stream.status, 200);
+    audioRead = (async () => {
+      const reader = stream.body.getReader();
+      const decode = new TextDecoder();
+      let pending = "";
+      try {
+        for (;;) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          pending += decode.decode(value, { stream: true });
+          let boundary;
+          while ((boundary = pending.indexOf("\n\n")) !== -1) {
+            const event = pending.slice(0, boundary);
+            pending = pending.slice(boundary + 2);
+            if (event.startsWith("event: audio\ndata: ")) {
+              const data = JSON.parse(event.slice(19));
+              if (data.action === "play") audioEvents.push(data.seconds);
+            }
+          }
+        }
+      } catch (error) {
+        if (!audioEnd.signal.aborted) throw error;
+      }
+    })();
+    await press('down');
+    await press('ok');
+    await capture('20-sound-on', false);
+    await press('up');
+    await press('ok');
+    await press('ok');
+    await press('up', 3);
+    check('Opt-in produces app audio on the emulator speaker',
+      audioEvents.some(seconds => seconds > .05 && seconds < .07)
+      && audioEvents.some(seconds => seconds > .015 && seconds < .03));
+    const beforeAutoAudio = audioEvents.length;
+    await press('start');
+    await wait(1250);
+    await press('start');
+    check('Auto steps stay quiet even when sound is enabled', audioEvents.length === beforeAutoAudio);
+    report.audioEvents = audioEvents;
+    await press('back');
+    await press('up', 2);
+    await press('ok');
+    await press('ok');
+    const reset = await capture('21-new-drawing', false);
+    check('Confirmed New Drawing replaces the old composition with an empty canvas',
+      hasComposition(await savedComposition('clear-confirmed'), [], 0, 0)
+      && reset.front.equals(empty.front));
+    await outcome('sound-and-new-drawing');
+    await press('back');
+    await press('back');
+    await wait(350);
+    await outcome('new-drawing-exit', true);
     report.passed = true;
   } catch (error) {
     report.error = String(error?.message || error);
     process.exitCode = 1;
   } finally {
+    audioEnd.abort();
+    if (audioRead) await audioRead;
     if (server) {
       try {
         const logs = await barLog(server.port);

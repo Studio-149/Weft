@@ -1,9 +1,16 @@
 import { WIDTH, changePalette, newComposition, nextThread, restoreComposition, turn, type Composition } from "./loom.ts";
 
+export type Screen = "menu" | "palette" | "confirm" | "loom";
+export type MenuItem = "draw" | "palette" | "new" | "sound";
+export type SoundCue = "draw" | "colour" | "full";
+const HOME: MenuItem[] = ["draw", "palette", "new", "sound"];
 export type SaveStatus = "saved" | "pending" | "failed" | "unavailable";
 export interface ViewState {
   composition: Composition;
-  screen: "menu" | "loom";
+  screen: Screen;
+  menuItem?: MenuItem;
+  soundEnabled?: boolean;
+  clearFailed?: boolean;
   automatic: boolean;
   saveStatus: SaveStatus;
 }
@@ -18,6 +25,9 @@ export interface WeftRuntime {
   cancel(timer: number): void;
   now(): number;
   report(message: string): void;
+  readSound?(): boolean;
+  writeSound?(enabled: boolean): void;
+  play?(cue: SoundCue): Promise<unknown>;
 }
 
 const AUTO_MS = 500;
@@ -36,6 +46,20 @@ export function runWeft(runtime: WeftRuntime): void {
   }
 
   let screen: ViewState["screen"] = "menu";
+  let menuIndex = 0;
+  let soundEnabled = false;
+  try { soundEnabled = runtime.readSound?.() === true; } catch { /* Optional preference. */ }
+  let clearFailed = false;
+  let soundPending = false;
+  let nextSoundAt = 0;
+  function sound(cue: SoundCue): void {
+    if (!soundEnabled || !runtime.play || soundPending || runtime.now() < nextSoundAt) return;
+    soundPending = true;
+    nextSoundAt = runtime.now() + 90;
+    void Promise.resolve().then(() => !stopped && runtime.play?.(cue)).catch(() => {
+      // Audio feedback must not interfere with drawing or saving.
+    }).finally(() => { soundPending = false; });
+  }
   let automatic = false;
   let stopped = false;
   let dirty = false;
@@ -86,7 +110,7 @@ export function runWeft(runtime: WeftRuntime): void {
   function snapshot(): ViewState {
     return {
       composition: { version: 1, palette: state.palette, thread: state.thread, columns: state.columns.slice() },
-      screen, automatic, saveStatus,
+      screen, automatic, saveStatus, menuItem: HOME[menuIndex], soundEnabled, clearFailed,
     };
   }
 
@@ -126,7 +150,7 @@ export function runWeft(runtime: WeftRuntime): void {
     // If the device is still painting, wait one more beat. Never catch up with hidden columns.
     if (!drawing && drawTimer === undefined && runtime.now() >= nextDrawAt) {
       if (turn(state, 1)) changed();
-      if (state.columns.length === WIDTH) { pause(); persist(); }
+      if (state.columns.length === WIDTH) { pause(); persist(); sound("full"); }
       requestDraw();
     }
     if (automatic) autoTimer = runtime.later(autoStep, AUTO_MS);
@@ -141,48 +165,90 @@ export function runWeft(runtime: WeftRuntime): void {
     requestDraw();
   }
 
+  function openDrawing(): void {
+    screen = "loom";
+    menuIndex = 0;
+    requestDraw();
+  }
+  function newDrawing(): void {
+    const next = newComposition();
+    next.palette = state.palette;
+    try {
+      runtime.write(JSON.stringify(next));
+    } catch {
+      clearFailed = true;
+      requestDraw();
+      return;
+    }
+    if (saveTimer !== undefined) runtime.cancel(saveTimer);
+    saveTimer = undefined;
+    state = next;
+    dirty = false;
+    loadUnavailable = false;
+    saveStatus = "saved";
+    clearFailed = false;
+    reportedSaveError = false;
+    openDrawing();
+  }
+  function back(): void {
+    if (screen === "confirm") {
+      clearFailed = false; screen = "menu"; requestDraw(); return;
+    }
+    if (screen === "palette") {
+      persist(); screen = "menu"; menuIndex = 0; requestDraw(); return;
+    }
+    pause();
+    persist();
+    if (screen === "loom") { screen = "menu"; menuIndex = 0; requestDraw(); }
+    else if (dirty && saveStatus === "failed") {
+      requestDraw();
+    } else {
+      stopped = true;
+      redrawPending = false;
+      if (drawTimer !== undefined) runtime.cancel(drawTimer);
+      runtime.later(unbind, 0);
+    }
+  }
   const unbind = runtime.onInput(event => {
     if (stopped) return;
     if (event.key === "encoder") {
-      if (screen === "menu") { changePalette(state, event.delta); changed(); requestDraw(); }
-      else {
+      if (screen === "menu") {
+        menuIndex = (menuIndex + event.delta + HOME.length) % HOME.length;
+        requestDraw();
+      } else if (screen === "palette") {
+        changePalette(state, event.delta); changed(); requestDraw();
+      } else if (screen === "loom") {
         const wasAutomatic = automatic;
         pause();
         const moved = turn(state, event.delta);
-        if (moved) changed();
-        // Taking over a running loom is also a deliberate pause/save boundary.
+        if (moved) {
+          changed();
+          if (event.delta === 1) sound(state.columns.length === WIDTH ? "full" : "draw");
+        }
         if (wasAutomatic) persist();
         if (moved || wasAutomatic) requestDraw();
       }
       return;
     }
     if (event.action !== "short") return;
-    if (event.key === "back") {
-      pause();
-      persist();
-      if (screen === "loom") { screen = "menu"; requestDraw(); }
-      else if (dirty && saveStatus === "failed") {
-        // Keep the only copy alive. Back can retry; firmware long Back can still force exit.
+    if (event.key === "back") { back(); return; }
+    if (screen === "confirm") { if (event.key === "ok") newDrawing(); return; }
+    if (screen === "palette") { openDrawing(); return; }
+    if (screen === "menu") {
+      const item = HOME[menuIndex];
+      if (item === "draw" && !loadUnavailable) openDrawing();
+      else if (item === "draw" || item === "new") { clearFailed = false; screen = "confirm"; requestDraw(); }
+      else if (item === "palette") { screen = "palette"; requestDraw(); }
+      else {
+        const next = !soundEnabled;
+        try { runtime.writeSound?.(next); soundEnabled = next; } catch { /* Do not show a toggle that failed to save. */ }
+        if (soundEnabled) sound("colour");
         requestDraw();
       }
-      else {
-        stopped = true;
-        redrawPending = false;
-        if (drawTimer !== undefined) runtime.cancel(drawTimer);
-        // An already-sent request may settle. Unbind after this callback returns.
-        runtime.later(unbind, 0);
-      }
-    } else if (screen === "menu") {
-      screen = "loom";
-      if (loadUnavailable) { loadUnavailable = false; changed(); }
-      requestDraw();
-    } else if (event.key === "ok") {
-      nextThread(state);
-      changed();
-      requestDraw();
-    } else if (event.key === "start") {
-      toggleAutomatic();
+      return;
     }
+    if (event.key === "ok") { nextThread(state); changed(); sound("colour"); requestDraw(); }
+    else if (event.key === "start") toggleAutomatic();
   });
   requestDraw();
 }
