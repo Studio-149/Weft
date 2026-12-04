@@ -22,11 +22,30 @@ export type Pattern = typeof PATTERNS[number];
 export const PATTERN_NAMES: Record<Pattern, string> = {
   original: "Original", rug: "Diamond Rug", herringbone: "Herringbone", patchwork: "Patchwork",
 };
+const MOTIF_WIDTH = { rug: 18, herringbone: 8, patchwork: 9 } as const;
+
+export function motifWidth(pattern: Pattern): number {
+  return pattern === "original" ? 0 : MOTIF_WIDTH[pattern];
+}
+
+export function securedColumns(count: number, pattern: Pattern): number {
+  const size = motifWidth(pattern);
+  return size ? count - count % size : count;
+}
+
+export type StitchCue = "thread" | "motif-lock" | "unwind" | "full";
+export function stitchCue(before: number, after: number, pattern: Pattern): StitchCue | undefined {
+  if (pattern === "original" || before === after) return;
+  if (after < before) return "unwind";
+  if (after === WIDTH) return "full";
+  return securedColumns(after, pattern) > securedColumns(before, pattern) ? "motif-lock" : "thread";
+}
+
 export function isPattern(value: unknown): value is Pattern {
   return PATTERNS.some(pattern => pattern === value);
 }
 export function rugThread(column: number, thread: number): number {
-  return (thread + 1 + Math.floor(column / 18)) % THREAD_COUNT;
+  return (thread + 1 + Math.floor(column / MOTIF_WIDTH.rug)) % THREAD_COUNT;
 }
 export function crossingColourChanged(columns: readonly number[], column: number, pattern?: Pattern): boolean {
   if (column <= 0) return false;
@@ -37,8 +56,8 @@ export function crossingColourChanged(columns: readonly number[], column: number
 /** The same accent index drives visible bands/tiles and Auto's brighter clack. */
 export function accentThread(pattern: Pattern, column: number, thread: number): number {
   if (pattern === "rug") return rugThread(column, thread);
-  if (pattern === "herringbone") return (thread + 1 + Math.floor(column / 8)) % THREAD_COUNT;
-  if (pattern === "patchwork") return (thread + 1 + Math.floor(column / 9)) % THREAD_COUNT;
+  if (pattern === "herringbone") return (thread + 1 + Math.floor(column / MOTIF_WIDTH.herringbone)) % THREAD_COUNT;
+  if (pattern === "patchwork") return (thread + 1 + Math.floor(column / MOTIF_WIDTH.patchwork)) % THREAD_COUNT;
   return crossingThread(thread, weaveCrossing(column));
 }
 

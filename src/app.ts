@@ -1,7 +1,7 @@
-import { PATTERNS, WIDTH, crossingColourChanged, newComposition, nextThread, restoreComposition, turn, type Composition, type Pattern } from "./loom.ts";
+import { PATTERNS, WIDTH, crossingColourChanged, newComposition, nextThread, restoreComposition, stitchCue, turn, type Composition, type Pattern, type StitchCue } from "./loom.ts";
 
 export type Screen = "menu" | "options" | "confirm" | "pattern" | "loom";
-export type SoundCue = "draw" | "colour" | "full" | "auto" | "auto-accent";
+export type SoundCue = "draw" | "colour" | "full" | "auto" | "auto-accent" | StitchCue;
 export type SaveStatus = "saved" | "pending" | "failed" | "unavailable";
 export interface ViewState {
   composition: Composition;
@@ -62,16 +62,19 @@ export function runWeft(runtime: WeftRuntime): void {
   let clearFailed = false;
   let soundPending = false;
   let nextSoundAt = 0;
-  function sound(cue: SoundCue): void {
+  function sound(cue: SoundCue, valid: () => boolean = () => true): void {
     if (!soundEnabled || !runtime.play || soundPending || runtime.now() < nextSoundAt) return;
     soundPending = true;
     nextSoundAt = runtime.now() + 90;
-    void Promise.resolve().then(() => !stopped && ((cue !== "auto" && cue !== "auto-accent") || automatic) && runtime.play?.(cue)).catch(() => {
+    void Promise.resolve().then(() => !stopped && valid() && ((cue !== "auto" && cue !== "auto-accent") || automatic) && runtime.play?.(cue)).catch(() => {
       // Audio feedback must not interfere with drawing or saving.
     }).finally(() => { soundPending = false; });
   }
   let automatic = false;
   let autoCue: { column: number; sound: "auto" | "auto-accent" | "full" } | undefined;
+  let stayedVisible = 0;
+  let loomSession = 0;
+  let pendingStitch: { column: number; source: "manual" | "auto" } | undefined;
   let stopped = false;
   let dirty = false;
   let drawing = false;
@@ -115,6 +118,7 @@ export function runWeft(runtime: WeftRuntime): void {
   function pause(): void {
     automatic = false;
     autoCue = undefined;
+    if (pendingStitch?.source === "auto") pendingStitch = undefined;
     if (autoTimer !== undefined) runtime.cancel(autoTimer);
     autoTimer = undefined;
   }
@@ -133,8 +137,20 @@ export function runWeft(runtime: WeftRuntime): void {
     drawing = true;
     try {
       const frame = snapshot();
+      const session = loomSession;
+      const stitch = pendingStitch;
       await runtime.draw(frame);
       reportedDrawError = false;
+      if (!stopped && screen === "loom" && frame.screen === "loom" && session === loomSession && frame.composition.pattern) {
+        const column = frame.composition.columns.length;
+        const cue = stitchCue(stayedVisible, column, frame.composition.pattern);
+        stayedVisible = column;
+        if (stitch?.column === column && (stitch.source === "manual" || pendingStitch === stitch)) {
+          if (pendingStitch === stitch) pendingStitch = undefined;
+          if (cue) sound(cue, () => screen === "loom" && loomSession === session
+            && (stitch.source === "manual" || automatic || column === WIDTH));
+        }
+      }
       if (!stopped && screen === "loom" && frame.screen === "loom" && autoCue?.column === frame.composition.columns.length) {
         const cue = autoCue.sound;
         autoCue = undefined;
@@ -168,12 +184,13 @@ export function runWeft(runtime: WeftRuntime): void {
     // If the device is still painting, wait one more beat. Never catch up with hidden columns.
     if (!drawing && drawTimer === undefined && runtime.now() >= nextDrawAt) {
       // Retry an unacknowledged stitch instead of adding another behind it.
-      if (!autoCue && turn(state, 1)) {
+      if (!autoCue && !pendingStitch && turn(state, 1)) {
         const column = state.columns.length;
         changed();
         if (column === WIDTH) { pause(); persist(); }
-        autoCue = { column, sound: column === WIDTH ? "full"
-          : crossingColourChanged(state.columns, column - 1, state.pattern) ? "auto-accent" : "auto" };
+        if (state.pattern) pendingStitch = { column, source: "auto" };
+        else autoCue = { column, sound: column === WIDTH ? "full"
+          : crossingColourChanged(state.columns, column - 1) ? "auto-accent" : "auto" };
       }
       requestDraw();
     }
@@ -190,6 +207,9 @@ export function runWeft(runtime: WeftRuntime): void {
   }
 
   function openDrawing(): void {
+    loomSession++;
+    stayedVisible = state.columns.length;
+    pendingStitch = undefined;
     screen = "loom";
     optionIndex = 0;
     requestDraw();
@@ -268,6 +288,8 @@ export function runWeft(runtime: WeftRuntime): void {
     pause();
     persist();
     if (screen === "loom") {
+      pendingStitch = undefined;
+      loomSession++;
       screen = "options"; optionIndex = 0; requestDraw();
     } else if (screen === "options") {
       if (!(dirty && saveStatus === "failed")) {
@@ -323,7 +345,8 @@ export function runWeft(runtime: WeftRuntime): void {
         const moved = turn(state, event.delta);
         if (moved) {
           changed();
-          if (event.delta === 1) sound(state.columns.length === WIDTH ? "full" : "draw");
+          if (state.pattern) pendingStitch = { column: state.columns.length, source: "manual" };
+          else if (event.delta === 1) sound(state.columns.length === WIDTH ? "full" : "draw");
         }
         if (wasAutomatic) persist();
         if (moved || wasAutomatic) requestDraw();

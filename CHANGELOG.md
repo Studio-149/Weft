@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.0 — Tactile motifs
+
+- Diamond Rug, Herringbone and Patchwork have a moving shuttle and visible
+  motif locks. Loose stitches settle into full contrast as the motif closes.
+- A dry click, deeper motif lock and soft undo follow the frame, for both
+  manual and automatic weaving. Original and all drawing saves are unchanged.
+
 ## 0.8.1 — Matching picker cards
 
 - The pattern picker uses the palette picker layout: name and dots at left,

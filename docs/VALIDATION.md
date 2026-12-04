@@ -1,5 +1,31 @@
 # Weft validation
 
+## 0.9.0 tactile motifs
+
+Every detent still adds or removes one saved column. In the three denser
+patterns, the shuttle tracks the weave and the unfinished motif is lower
+contrast. The same completion rule controls the visible snap and the
+replacement clack: 18 stitches for a rug diamond, 8 for a herringbone band,
+9 for a patchwork repeat. Unwinding the last stitch can reopen a motif.
+Original’s rendering and feedback are unchanged.
+
+The 39 focused tests cover this shared rule and delayed drawing, undo and
+Auto pause. Typecheck and the official build passed. On the exact installed
+archive, ten dedicated native checks on stock firmware 1.5.1 verified the
+visible lock and one 43 ms completion sound in Auto, then the restored
+loose frame and one 18 ms undo sound in each new pattern. A regular
+stitch has its own 24 ms dry cue. The full stock emulator suite also passed
+69 checks, including the manual Herringbone lock, undo and following stitch.
+Audio is optional and triggered only
+after the corresponding draw is acknowledged. Physical storage and the
+native sound setting were preserved on install; physical listening quality
+is not an emulator measurement.
+
+Native frames before and after the locking stitch:
+[Diamond Rug](emulator/090-rug-loose.png) → [locked](emulator/090-rug-locked.png),
+[Herringbone](emulator/090-herringbone-loose.png) → [locked](emulator/090-herringbone-locked.png),
+[Patchwork](emulator/090-patchwork-loose.png) → [locked](emulator/090-patchwork-locked.png).
+
 ## 0.8.1 matching picker cards
 
 The pattern picker now uses the palette card layout: a left label and four

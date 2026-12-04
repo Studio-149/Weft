@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { WIDTH, HEIGHT, PALETTES, PATTERNS, crossingColourChanged, newComposition, restoreComposition, turn, nextThread, changePalette } from "../src/loom.ts";
+import { WIDTH, HEIGHT, PALETTES, PATTERNS, crossingColourChanged, motifWidth, securedColumns, stitchCue, newComposition, restoreComposition, turn, nextThread, changePalette } from "../src/loom.ts";
 import { weaveBitmap } from "../src/weave.ts";
 
 test("one detent adds or undoes one column, with hard canvas boundaries", () => {
@@ -114,4 +114,27 @@ test("every artwork differs, fills the intended footprint, and stays unchanged b
   assert.deepEqual(PATTERNS.map(pattern => {
     return columns.findIndex((_, i) => crossingColourChanged(columns, i, pattern));
   }),[12,18,8,9]);
+});
+
+test("all denser motifs visibly lock at the exact stitch that selects the completion sound", () => {
+  for (const pattern of ["rug","herringbone","patchwork"] as const) {
+    const size = motifWidth(pattern);
+    const state = {...newComposition(), pattern, columns: Array(size-1).fill(0)};
+    const unfinished = weaveBitmap(state,false).split("\n").slice(-16);
+    assert.equal(securedColumns(size-1,pattern),0);
+    assert.equal(stitchCue(size-2,size-1,pattern),"thread");
+    turn(state,1);
+    const locked = weaveBitmap(state,false).split("\n").slice(-16);
+    assert.ok(locked.some((row,y)=>row.slice(0,size-1)!==unfinished[y].slice(0,size-1)));
+    assert.equal(securedColumns(size,pattern), size);
+    assert.equal(stitchCue(size-1,size,pattern),"motif-lock");
+    turn(state,1);
+    assert.deepEqual(weaveBitmap(state,false).split("\n").slice(-16).map(row=>row.slice(0,size)), locked.map(row=>row.slice(0,size)));
+    turn(state,-1);turn(state,-1);
+    assert.deepEqual(weaveBitmap(state,false).split("\n").slice(-16),unfinished);
+    assert.equal(stitchCue(size,size-1,pattern),"unwind");
+    assert.equal(stitchCue(size-1,size+1,pattern),"motif-lock");
+    assert.equal(stitchCue(size,size,pattern),undefined);
+    assert.equal(stitchCue(71,72,pattern),"full");
+  }
 });

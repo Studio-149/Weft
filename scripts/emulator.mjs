@@ -525,7 +525,25 @@ if (command === 'serve') {
     await press('ok');
     check('Herringbone has a distinct preview card and starts a separate blank drawing',
       !herringbonePreview.front.equals(rugPreview.front) && await seesFront(empty.front, 'fail-herringbone-open'));
-    await press('up', 9); await wait(1250);
+    await press('up', 7); await wait(1250);
+    const loose = await capture('29-herringbone-loose', false);
+    const isThread = seconds => seconds > .023 && seconds < .025;
+    const isLock = seconds => seconds > .042 && seconds < .044;
+    const isUnwind = seconds => seconds > .017 && seconds < .019;
+    const motifStartAudio = audioEvents.length;
+    await press('up'); await wait(350);
+    const locked = await capture('30-herringbone-locked', false);
+    const headChanged = (a,b) => Array.from({length:16},(_,y)=>y*72*3)
+      .some(i=>!a.subarray(i,i+7*3).equals(b.subarray(i,i+7*3)));
+    check('Herringbone draws the whole visible lock and exactly one completion sound',
+      headChanged(loose.front, locked.front) && audioEvents.slice(motifStartAudio).length === 1 && isLock(audioEvents[motifStartAudio]));
+    await press('down'); await wait(400);
+    check('Undo reopens the motif and plays only the undo sound',
+      await seesFront(loose.front, 'fail-herringbone-unwind')
+      && audioEvents.length === motifStartAudio + 2 && isUnwind(audioEvents[motifStartAudio+1]));
+    await press('up'); await wait(250); await press('up'); await wait(1250);
+    check('The lock cue is followed by a regular dry stitch on the next detent',
+      audioEvents.length === motifStartAudio + 4 && isLock(audioEvents[motifStartAudio+2]) && isThread(audioEvents[motifStartAudio+3]));
     const herringboneDrawing = await capture('26-herringbone-drawing', false);
     await press('back'); await press('down'); await press('ok'); await press('up');
     const patchworkPreview = await capture('27-patchwork-preview', false);

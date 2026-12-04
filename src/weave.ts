@@ -1,4 +1,4 @@
-import { HEIGHT, PALETTES, WIDTH, accentThread, crossingThread, rugThread, weaveCrossing, type Composition } from "./loom.ts";
+import { HEIGHT, PALETTES, WIDTH, accentThread, crossingThread, rugThread, securedColumns, weaveCrossing, type Composition } from "./loom.ts";
 
 const LIGHT = "hij";
 const SHADE = "abc";
@@ -96,12 +96,36 @@ function darkened(hex: string): string {
   return result;
 }
 
+/** Unsecured stitches stay visible but flatter; locking restores crisp highlights and contrast. */
+function looseThread(pixel: string): string {
+  const shine = LIGHT.indexOf(pixel);
+  if (shine >= 0) return String(shine);
+  const mid = "012".indexOf(pixel);
+  if (mid >= 0) return SHADE[mid];
+  const shadow = SHADE.indexOf(pixel);
+  return shadow >= 0 ? FIELD[shadow] : pixel;
+}
+
+function shuttleY(pattern: Composition["pattern"], x: number): number {
+  if (pattern === "rug") {
+    const u = x % 18;
+    return 3 + Math.round((8.5 - Math.abs(u - 8.5)) * .95);
+  }
+  if (pattern === "herringbone") {
+    const u = x % 8;
+    return 3 + (Math.floor(x / 8) % 2 === 0 ? u : 7 - u);
+  }
+  return x % 9 < 5 ? 4 : 11;
+}
+
 /** One native XPM2, with at most 14 colours and exactly 72×16 pixels. */
 export function weaveBitmap(state: Composition, menu: boolean, picker: { index: number; count: number } = { index: state.palette, count: PALETTES.length }): string {
   const palette = PALETTES[state.palette];
   const textured = state.pattern !== undefined;
   const pixel = state.pattern === "rug" ? diamondPixel : state.pattern === "herringbone" ? herringbonePixel
     : state.pattern === "patchwork" ? patchworkPixel : wovenPixel;
+  const secured = securedColumns(state.columns.length, state.pattern ?? "original");
+  const shuttle = textured ? shuttleY(state.pattern, state.columns.length) : 0;
   const lines = ["! XPM2", `${WIDTH} ${HEIGHT} ${textured ? 14 : 11} 1`, ". c #000000", ": c #171E28"];
   for (let i = 0; i < 3; i += 1) {
     lines.push(`${i} c ${palette.colors[i]}`);
@@ -118,8 +142,11 @@ export function weaveBitmap(state: Composition, menu: boolean, picker: { index: 
           row += Math.floor((x - 3) / 8) === picker.index ? "0" : ":";
         } else row += ".";
       } else if (x < state.columns.length) {
-        row += pixel(x, y, state.columns[x]);
-      } else if (x === state.columns.length && y >= 2 && y <= 13) {
+        const mark = pixel(x, y, state.columns[x]);
+        row += x < secured ? mark : looseThread(mark);
+      } else if (textured && x === state.columns.length && Math.abs(y - shuttle) <= 1) {
+        row += y === shuttle ? LIGHT[state.thread] : SHADE[state.thread];
+      } else if (!textured && x === state.columns.length && y >= 2 && y <= 13) {
         // A still shuttle shows the colour of the next column, without blinking.
         row += y >= 6 && y <= 9 ? String(state.thread) : SHADE[state.thread];
       } else {

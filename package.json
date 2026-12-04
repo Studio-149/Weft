@@ -1,7 +1,7 @@
 {
   "name": "dev.studio149.weft",
   "private": true,
-  "version": "0.8.1",
+  "version": "0.9.0",
   "description": "A pixel loom for BUSY Bar. Every turn leaves a thread.",
   "author": "Studio 149",
   "license": "MIT",

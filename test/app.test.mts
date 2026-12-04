@@ -347,3 +347,43 @@ test("An unread selected pattern can be cancelled or explicitly replaced without
   h.press("ok"); h.press("ok"); await settle();
   assert.deepEqual(JSON.parse(h.stored()!), {...newComposition(), pattern: "patchwork"});
 });
+
+test("manual lock and unwind sound only after the actual displayed Herringbone frame", async () => {
+  const h = harness(JSON.stringify({...newComposition(),pattern:"herringbone",columns:Array(6).fill(0)}));
+  const cues: [number,string][] = [];
+  h.runtime.play = async cue => { cues.push([h.view().composition.columns.length,cue]); };
+  h.runtime.readSound = () => true;
+  h.start(); h.press("ok"); h.press("ok"); await h.advance(100);
+  assert.deepEqual(cues, []);
+  h.turn(1); await h.advance(120);
+  let release!: () => void;
+  h.blockPaint(async view => {
+    if (view.composition.columns.length === 8) await new Promise<void>(resolve => { release = resolve; });
+  });
+  h.turn(1); await h.advance(120);
+  assert.deepEqual(cues, [[7,"thread"]]);
+  h.blockPaint(async()=>{}); release(); await h.advance(120);
+  assert.deepEqual(cues, [[7,"thread"],[8,"motif-lock"]]);
+  h.turn(-1); await h.advance(130);
+  assert.deepEqual(cues, [[7,"thread"],[8,"motif-lock"],[7,"unwind"]]);
+});
+
+test("Auto pauses without a delayed dense cue, then resumes on the visible Patchwork lock", async () => {
+  const h = harness(JSON.stringify({...newComposition(),pattern:"patchwork",columns:Array(7).fill(0)}));
+  const cues: [number,string][] = [];
+  h.runtime.play = async cue => { cues.push([h.view().composition.columns.length,cue]); };
+  h.runtime.readSound = () => true;
+  h.start(); h.press("ok"); h.press("ok"); await settle();
+  let release!: () => void;
+  h.blockPaint(async view => {
+    if (view.composition.columns.length === 8) await new Promise<void>(resolve => { release = resolve; });
+  });
+  h.press("start"); await settle(); await h.advance(500);
+  h.press("start");
+  h.blockPaint(async()=>{}); release(); await h.advance(1100);
+  assert.deepEqual(cues, []);
+  h.press("start"); await settle(); await h.advance(1000);
+  assert.deepEqual(cues, [[9,"motif-lock"],[10,"thread"]]);
+  h.press("back"); await h.advance(1600);
+  assert.equal(cues.length,2);
+});
