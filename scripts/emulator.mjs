@@ -444,18 +444,25 @@ if (command === 'serve') {
       audioEvents.some(seconds => seconds > .05 && seconds < .07)
       && audioEvents.some(seconds => seconds > .015 && seconds < .03));
     await wait(1200);
+    const preAccent = await savedComposition('pre-accent-position');
+    assert(preAccent.columns.length < 11);
+    await press('up', 11 - preAccent.columns.length);
+    await wait(1200);
     const beforeAuto = await savedComposition('before-auto-sound');
+    assert.equal(beforeAuto.columns.length, 11);
     const beforeAutoAudio = audioEvents.length;
     await press('start');
     const isAutoTap = seconds => seconds > .026 && seconds < .028;
-    const autoTaps = () => audioEvents.slice(beforeAutoAudio).filter(isAutoTap);
+    const isAccent = seconds => seconds > .032 && seconds < .034;
+    const autoTaps = () => audioEvents.slice(beforeAutoAudio).filter(s => isAutoTap(s) || isAccent(s));
     const deadline = Date.now() + 7800;
     while (autoTaps().length < 4 && Date.now() < deadline) await wait(40);
     await press('start');
     const rhythm = audioEvents.slice(beforeAutoAudio);
     const afterAuto = await savedComposition('after-auto-sound');
-    check('Auto plays one distinct clack for every visible stitch',
-      rhythm.length >= 4 && rhythm.every(isAutoTap)
+    check('Auto plays one clack per stitch, with a brighter replacement at the colour crossing',
+      rhythm.length >= 4 && isAutoTap(rhythm[0]) && isAccent(rhythm[1])
+      && rhythm.slice(2).every(isAutoTap)
       && afterAuto.columns.length - beforeAuto.columns.length === rhythm.length);
     await wait(1200);
     check('Pausing Auto stops its audio feedback', audioEvents.length === beforeAutoAudio + rhythm.length);

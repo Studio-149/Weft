@@ -1,7 +1,7 @@
-import { WIDTH, newComposition, nextThread, restoreComposition, turn, type Composition } from "./loom.ts";
+import { WIDTH, crossingColourChanged, newComposition, nextThread, restoreComposition, turn, type Composition } from "./loom.ts";
 
 export type Screen = "menu" | "options" | "confirm" | "loom";
-export type SoundCue = "draw" | "colour" | "full" | "auto";
+export type SoundCue = "draw" | "colour" | "full" | "auto" | "auto-accent";
 export type SaveStatus = "saved" | "pending" | "failed" | "unavailable";
 export interface ViewState {
   composition: Composition;
@@ -56,12 +56,12 @@ export function runWeft(runtime: WeftRuntime): void {
     if (!soundEnabled || !runtime.play || soundPending || runtime.now() < nextSoundAt) return;
     soundPending = true;
     nextSoundAt = runtime.now() + 90;
-    void Promise.resolve().then(() => !stopped && (cue !== "auto" || automatic) && runtime.play?.(cue)).catch(() => {
+    void Promise.resolve().then(() => !stopped && ((cue !== "auto" && cue !== "auto-accent") || automatic) && runtime.play?.(cue)).catch(() => {
       // Audio feedback must not interfere with drawing or saving.
     }).finally(() => { soundPending = false; });
   }
   let automatic = false;
-  let autoCue: { column: number; sound: "auto" | "full" } | undefined;
+  let autoCue: { column: number; sound: "auto" | "auto-accent" | "full" } | undefined;
   let stopped = false;
   let dirty = false;
   let drawing = false;
@@ -162,7 +162,8 @@ export function runWeft(runtime: WeftRuntime): void {
         const column = state.columns.length;
         changed();
         if (column === WIDTH) { pause(); persist(); }
-        autoCue = { column, sound: column === WIDTH ? "full" : "auto" };
+        autoCue = { column, sound: column === WIDTH ? "full"
+          : crossingColourChanged(state.columns, column - 1) ? "auto-accent" : "auto" };
       }
       requestDraw();
     }

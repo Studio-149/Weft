@@ -1,5 +1,14 @@
 # Weft validation
 
+## 0.6.0 Auto colour accent
+
+Auto uses the renderer's crossing-ribbon colour calculation. At a colour
+boundary it substitutes a higher 33 ms clack for the regular 27 ms clack,
+keeping one sound per visible stitch. The native run matched the accent to
+the saved columns and verified no additional audio after pausing. The
+focused tests also checked resume across the next boundary. This does not
+change manual sound, settings, or drawing storage.
+
 ## 0.5.0 tactile Auto feedback
 
 Optional Auto sound plays a short 27 ms clack once its stitch is drawn, with

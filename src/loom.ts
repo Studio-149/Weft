@@ -8,6 +8,21 @@ export const PALETTES = [
   { name: "Sea Glass", threads: ["Jade", "Mint", "Pearl"], colors: ["#42DCC4", "#A4DFAD", "#F2F1DF"], shadows: ["#1E6259", "#4A654D", "#69695F"] },
 ] as const;
 
+/** Longitudinal colour bands shared by the visible crossing and Auto audio. */
+export function weaveCrossing(column: number): number {
+  return Math.floor(column / 12) % 2;
+}
+
+export function crossingThread(thread: number, crossing: number): number {
+  return (thread + 1 + crossing) % THREAD_COUNT;
+}
+
+export function crossingColourChanged(columns: readonly number[], column: number): boolean {
+  return column > 0
+    && crossingThread(columns[column - 1], weaveCrossing(column - 1))
+      !== crossingThread(columns[column], weaveCrossing(column));
+}
+
 export interface Composition {
   version: 1;
   palette: number;

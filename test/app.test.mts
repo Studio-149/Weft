@@ -273,3 +273,18 @@ test("Auto plays the distinct full cue only after its last frame is acknowledged
   resolve(); await settle(); await h.advance(1600);
   assert.deepEqual(cues, ["full"]);
 });
+
+test("Auto substitutes one brighter clack exactly when the crossing ribbon changes colour", async () => {
+  const h = harness(JSON.stringify({...newComposition(), columns: Array(11).fill(0)}));
+  const cues: [number, string][] = [];
+  h.runtime.play = async cue => { cues.push([h.view().composition.columns.length, cue]); };
+  h.runtime.readSound = () => true;
+  h.start(); await settle(); h.press("ok"); await settle();
+  h.press("start"); await settle(); await h.advance(2000);
+  assert.deepEqual(cues, [[12, "auto"], [13, "auto-accent"], [14, "auto"], [15, "auto"]]);
+  h.press("start"); await settle(); await h.advance(1000);
+  assert.equal(cues.length, 4);
+  h.press("start"); await settle(); await h.advance(5000);
+  assert.deepEqual(cues.slice(4).filter(([, cue]) => cue === "auto-accent"), [[25, "auto-accent"]]);
+  assert.equal(cues.length, 14);
+});

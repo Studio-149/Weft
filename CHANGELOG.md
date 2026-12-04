@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.0 — Auto colour accent
+
+- Auto replaces the ordinary clack with a higher one on a visible crossing-ribbon colour change, never playing both.
+- The wheel, manual colour cue, settings and drawing storage stay unchanged.
+
 ## 0.5.0 — tactile Auto feedback
 
 - One crisp clack per visible Auto stitch instead of intermittent soft taps. The completion cue follows the last rendered stitch.

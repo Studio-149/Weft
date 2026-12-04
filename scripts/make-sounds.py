@@ -9,6 +9,7 @@ target.mkdir(exist_ok=True)
 for name, duration, frequencies, peak in [
     ("draw", .021, (610, 1330), .11),
     ("auto", .027, (640, 1410, 2820), .22),
+    ("auto-accent", .033, (950, 2040, 3560), .20),
     ("colour", .057, (485, 729), .14),
     ("full", .112, (440, 660), .13),
 ]:
@@ -18,7 +19,7 @@ for name, duration, frequencies, peak in [
             t = i / 44100
             envelope = min(1.0, i / 80) * (1 - i / count) ** 2
             wave = sum(math.sin(2 * math.pi * f * t) for f in frequencies) / len(frequencies)
-            if name == "auto":
+            if name.startswith("auto"):
                 # A woody body with a short, bright contact transient. No tail or added chime.
                 attack = min(1.0, i / 24)
                 wave = (.62 * math.sin(2 * math.pi * frequencies[0] * t) * math.exp(-t / .0065)

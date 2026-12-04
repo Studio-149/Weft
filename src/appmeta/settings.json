@@ -5,7 +5,7 @@
     "drawing_sound": {
       "type": "boolean",
       "label": "Drawing sound",
-      "description": "Drawing and colour sounds, plus a clack for each Auto stitch.",
+      "description": "Drawing and colour sounds, plus accented Auto clacks.",
       "default": false
     }
   }

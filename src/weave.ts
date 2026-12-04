@@ -1,4 +1,4 @@
-import { HEIGHT, PALETTES, WIDTH, type Composition } from "./loom.ts";
+import { HEIGHT, PALETTES, WIDTH, crossingThread, weaveCrossing, type Composition } from "./loom.ts";
 
 const LIGHT = "hij";
 const SHADE = "abc";
@@ -26,8 +26,8 @@ function wovenPixel(x: number, y: number, thread: number): string {
   const centre = 2 + Math.round(triangle * 11 / 12);
   const weft = y - centre;
   const warp = y - (15 - centre);
-  const crossing = Math.floor(x / 12) % 2;
-  const warpThread = (thread + 1 + crossing) % 3;
+  const crossing = weaveCrossing(x);
+  const warpThread = crossingThread(thread, crossing);
   const over = crossing === 0 ? weft : warp;
   const under = crossing === 0 ? warp : weft;
   const overThread = crossing === 0 ? thread : warpThread;
