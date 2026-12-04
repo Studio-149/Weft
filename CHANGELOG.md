@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.2 — Four-pattern catalog candidate
+
+- Brings the tested draw-first experience to the catalog entry: four patterns, three palettes, and twelve separate local drawings.
+- Includes synchronized optional stitch, motif-lock, colour-change and undo audio, plus checkpointed Auto.
+- Includes native captures of all four finished patterns and three rear-display views.
+
 ## 0.9.1 — Auto checkpoints
 
 - Save about every four seconds while Auto is weaving, in addition to the

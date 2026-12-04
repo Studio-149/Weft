@@ -1,5 +1,12 @@
 # Weft validation
 
+## 1.0.2: Four-pattern catalog build
+
+- Node 24, 41 focused tests, TypeScript checking, and 80 native checks passed on official emulator firmware 1.5.1 / API 27.16.0.
+- The smoke suite used the app controls to fill all four 72-column drawings, verified their exact saved compositions, and validated the original native PNGs.
+- [Patchwork](../screenshots/front-1.png), [Diamond Rug](../screenshots/front-2.png), [Herringbone](../screenshots/front-3.png), and [Original](../screenshots/front-4.png) show the four patterns. The rear captures show [drawing status](../screenshots/back-1.png), [pattern selection](../screenshots/back-2.png), and [the Original’s controls](../screenshots/back-3.png).
+- The package SHA-256 from the native test run was `3a56418e430bff0bc96aa51d34b5b3fdde05f8fb91de7ab0b6ea416bd28f56ff`. No physical install or catalog publication is claimed by this validation.
+
 ## 0.9.1: Auto interruption recovery and catalog review
 
 - Node 24, 41 focused tests, TypeScript checking, and the full official

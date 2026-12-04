@@ -4,7 +4,7 @@
 
 A small pixel loom for BUSY Bar, by **Studio 149**. Turn the wheel to weave a ribbon of light, unwind it, and choose the colour of the next thread. Keep one piece on your desk and return to it later.
 
-**Current work:** 0.9.1 review build. Weft remains on 0.x for device testing. Version 1.0.0 is reserved for the authorized competition submission; no entry or release has been made. See [validation](docs/VALIDATION.md) and [submission status](docs/SUBMISSION.md).
+**Weft 1.0.2** is the four-pattern build prepared to replace the earlier source pin in [catalog PR #326](https://github.com/busy-app/busy-apps-catalog/pull/326). See [validation](docs/VALIDATION.md) and [submission status](docs/SUBMISSION.md).
 
 ## Three palettes, four patterns, twelve drawing slots
 
@@ -14,6 +14,8 @@ and a swatch on the right. The opened drawing keeps the full display.
 Each palette and pattern has its own drawing. A combination you've never opened
 starts blank, and the Bar remembers the last pattern used in each palette.
 Existing Original and Diamond Rug drawings stay where they were.
+
+[Native screenshots of all four patterns and the rear display](screenshots).
 
 | Where | Control | Action |
 | --- | --- | --- |

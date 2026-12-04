@@ -648,6 +648,23 @@ if (command === 'serve') {
       await capture('catalog-pattern-picker');
       await press('ok');
       await fillCatalog('catalog-diamond-rug', 'rug', 2, [18, 18, 18, 18]);
+      // Switch to the Original in the same palette. Its four saved starter
+      // columns are from wheel input earlier in this clean native run.
+      await press('back'); await press('down'); await press('ok'); await press('down'); await press('ok');
+      const originalStarter = await savedComposition('catalog-original-starter', 2);
+      check('Original catalog capture starts from its own four input-generated columns',
+        hasComposition(originalStarter, Array(4).fill(0), 0, 2));
+      await press('up', 12);
+      for (const columns of [12, 16, 12, 16]) {
+        await press('ok');
+        await press('up', columns);
+      }
+      await capture('catalog-original');
+      const originalCatalog = await savedComposition('catalog-original-full', 2);
+      const originalFull = [16, 12, 16, 12, 16].flatMap((n, i) => Array(n).fill(i % 3));
+      check('Original: complete catalog image is a real saved 72-column drawing',
+        hasComposition(originalCatalog, originalFull, 1, 2));
+
     }
     await press('back'); await press('back'); await press('back'); await wait(350);
     await outcome('checkpoint-smoke-exit', true);

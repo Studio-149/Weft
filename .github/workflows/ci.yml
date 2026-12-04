@@ -3,7 +3,7 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [main, weft-draw-first]
+    branches: [main, weft-draw-first, "weft-catalog-*"]
 
 permissions:
   contents: read
@@ -29,7 +29,7 @@ jobs:
       - name: Check the weave model
         run: npm test
       - name: Typecheck, build and exercise the native app
-        run: npm run smoke
+        run: WEFT_CAPTURE_CATALOG=1 npm run smoke
       - name: Keep the native verification report and screenshots
         if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0

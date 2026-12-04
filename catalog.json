@@ -6,10 +6,12 @@
   "screenshots": [
     "screenshots/front-1.png",
     "screenshots/front-2.png",
-    "screenshots/front-3.png"
+    "screenshots/front-3.png",
+    "screenshots/front-4.png"
   ],
   "back_screenshots": [
     "screenshots/back-1.png",
-    "screenshots/back-2.png"
+    "screenshots/back-2.png",
+    "screenshots/back-3.png"
   ]
 }
