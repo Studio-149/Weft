@@ -14,7 +14,7 @@ test("acknowledged frames send only changed elements and never repeat an identic
   assert.equal(sent.length, 1);
   view.automatic = true; await present(view);
   assert.equal(sent.length, 2);
-  assert.deepEqual(sent[1].map(e => e.id), ["back-status"]);
+  assert.deepEqual(sent[1].map(e => e.id), ["front-title", "back-status"]);
   assert.ok(sent[0].length > sent[1].length);
 });
 
@@ -79,5 +79,34 @@ test("changing the next thread preserves every already-woven pixel", () => {
     nextThread(state);
     const after = weaveBitmap(state, false).split("\n").slice(-16);
     for (let row = 0; row < 16; row++) assert.equal(after[row].slice(0, 40), before[row].slice(0, 40));
+  }
+});
+
+test("first-use cue is on the front and disappears when drawing starts", () => {
+  const state = newComposition();
+  const caption = () => frame(state, "loom", false).find(e => e.id === "front-title");
+  assert.match(JSON.stringify(caption()), /TURN TO DRAW/);
+  turn(state, 1);
+  assert.doesNotMatch(JSON.stringify(caption()), /TURN TO DRAW/);
+  turn(state, -1);
+  assert.match(JSON.stringify(caption()), /TURN TO DRAW/);
+});
+
+test("pattern cards share the palette layout and show four correctly indexed dots", () => {
+  const cases = [["original","ORIGINAL"," "], ["rug","DIAMOND","RUG"],
+    ["herringbone","HERRING","BONE"], ["patchwork","PATCH","WORK"]] as const;
+  const state = {...newComposition(), columns: [2,2]};
+  for (const [i,[pattern,top,bottom]] of cases.entries()) {
+    const card = frame(state, "pattern", false, "saved", 0, false, 0, pattern);
+    const title = card.find(e => e.id === "front-title");
+    const sub = card.find(e => e.id === "front-subtitle");
+    assert.ok(title?.type === "text" && title.text === top && title.x === 2 && title.align === "top_left");
+    assert.ok(sub?.type === "text" && sub.text === bottom && sub.x === 2 && sub.y === 6);
+    const image = card.find(e => e.id === "weave");
+    assert.ok(image?.type === "xpmbitmap");
+    const rows = image.data.split("\n").slice(-16);
+    assert.ok(rows.slice(0,13).every(row=>row.slice(0,36)===".".repeat(36)));
+    assert.deepEqual([3,11,19,27].map(x=>rows[13][x]),cases.map((_,j)=>i===j?"0":":"));
+    assert.deepEqual(state.columns,[2,2]);
   }
 });

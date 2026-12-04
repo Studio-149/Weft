@@ -2,7 +2,7 @@
 
 | Component | Rights holder | Use in Weft |
 | --- | --- | --- |
-| Weft | Copyright (c) 2026 Studio 149 | Weaving logic, rendering, original pixel art, and front and rear loom icons |
+| Weft | Copyright (c) 2026 Studio 149 | Weaving logic, rendering, original pixel art, launcher icons and synthesized sound cues |
 | `@busy-app/create-app` 0.5.0 | Copyright (c) 2026 BUSY App | Adapted TypeScript configuration, device helper and runtime types from the official starter |
 | `@busy-app/busy-lib` 0.21.1 | Copyright (c) 2025 Flipper FZCO. | Device SDK included in the JavaScript bundle |
 | `openapi-fetch` 0.14.1 | Copyright (c) 2023 Drew Powers | HTTP client included through the BUSY SDK |

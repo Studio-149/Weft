@@ -93,6 +93,9 @@ if (command === 'serve') {
   const dataDir = await mkdtemp(join(tmpdir(), 'studio149-weft-smoke-'));
   let server;
   let manifest;
+  const audioEnd = new AbortController();
+  const audioEvents = [];
+  let audioRead;
   let since;
 
   async function runNode(args) {
@@ -159,12 +162,22 @@ if (command === 'serve') {
     }
     await wait(180);
   }
-  async function savedComposition(stage) {
+  async function seesFront(expected, stage) {
+    // Firmware drawing is asynchronous. Judge the final frame, not HTTP input acknowledgement.
+    const deadline = Date.now() + 2300;
+    do {
+      if ((await readFrames()).front.equals(expected)) return true;
+      await wait(100);
+    } while (Date.now() < deadline);
+    await capture(stage, false);
+    return false;
+  }
+  async function savedComposition(stage, palette = 0) {
     // Read our app's persisted state through the ordinary device storage API,
     // as the official emulator's app-storage tests do. This changes no state.
     const path = `/ext/apps_data/jsrunner/${manifest.id}.localstorage.json`;
     const stored = JSON.parse(await getText(server.url, `/api/storage/read?path=${encodeURIComponent(path)}`));
-    const raw = stored.data?.['composition-v1'];
+    const raw = stored.data?.[`drawing-v2-${palette}`];
     assert.equal(typeof raw, 'string', `${stage}: the composition was not persisted`);
     const composition = JSON.parse(raw);
     report.savedCompositions[stage] = composition;
@@ -208,17 +221,29 @@ if (command === 'serve') {
     since = Date.now();
     await runNode([cli, 'app', 'run', '--addr', address]);
     await wait(1250);
+    const settingsQuery = `/api/apps/settings?app_id=${manifest.id}`;
+    const settings = JSON.parse(await getText(server.url, settingsQuery));
+    check('App exposes native Setup with drawing sound off by default', settings.values?.drawing_sound === false);
     await outcome('launch');
 
     const menu = await capture('01-menu');
+    const paletteMenu = await readFrames();
     await press('up');
     await wait(1250);
     const nextPalette = await readFrames();
-    check('Clockwise wheel changes the palette menu', !menu.back.equals(nextPalette.back));
+    check('Clockwise wheel changes the palette menu', !paletteMenu.back.equals(nextPalette.back));
     await press('down');
     await wait(1250);
-    check('Counterclockwise wheel restores the previous menu selection', menu.back.equals((await readFrames()).back));
+    check('Counterclockwise wheel restores the previous menu selection', paletteMenu.back.equals((await readFrames()).back));
+    const beforePreview = await getText(server.url, `/api/storage/read?path=${encodeURIComponent(`/ext/apps_data/jsrunner/${manifest.id}.localstorage.json`)}`);
     await press('ok');
+    const originalPreview = await capture('24-original-preview', false);
+    check('Choosing a palette opens the split pattern card, not a canvas', !originalPreview.front.equals(menu.front));
+    await press('back');
+    check('Back from the first pattern picker returns to the palette without creating a save',
+      menu.front.equals((await readFrames()).front)
+      && beforePreview === await getText(server.url, `/api/storage/read?path=${encodeURIComponent(`/ext/apps_data/jsrunner/${manifest.id}.localstorage.json`)}`));
+    await press('start'); await press('start');
     const empty = await capture('02-empty-loom');
     check('OK opens the loom', !menu.back.equals(empty.back));
 
@@ -255,8 +280,9 @@ if (command === 'serve') {
       && hasComposition(savedPaused, [...Array(12).fill(0), ...Array(savedPaused.columns.length - 12).fill(1)], 1));
     await press('back');
     const returnMenu = await capture('08-return-menu');
-    check('Back returns to the palette menu', !paused.back.equals(returnMenu.back));
+    check('Back opens drawing options', !paused.back.equals(returnMenu.back));
     await outcome('back-to-menu');
+    await press('back');
     await press('back');
     await wait(350);
     await outcome('back-exit', true);
@@ -265,7 +291,7 @@ if (command === 'serve') {
     await runNode([cli, 'app', 'run', '--addr', address]);
     await wait(900);
     await outcome('relaunch');
-    await press('ok');
+    await press('ok'); await press('ok');
     const restored = await capture('09-restored');
     check('Relaunch restores the saved canvas and thread', paused.front.equals(restored.front) && paused.back.equals(restored.back));
     await wait(1100);
@@ -337,26 +363,38 @@ if (command === 'serve') {
       full.front.equals(resumed.front) && full.back.equals(resumed.back)
       && hasComposition(await savedComposition('full-resumed'), fullColumns, 2));
 
-    let previousPaletteFront = full.front;
-    for (const [palette, name, stage] of [[1, 'After Hours', '15-full-after-hours'], [2, 'Sea Glass', '16-full-sea-glass']]) {
-      await press('back');
-      await press('up');
-      await press('ok');
-      const recoloured = await capture(stage);
-      check(`${name} recolours the same full composition and preserves its selected thread`,
-        hasComposition(await savedComposition(stage), fullColumns, 2, palette)
-        && !previousPaletteFront.equals(recoloured.front));
-      previousPaletteFront = recoloured.front;
-    }
+    await press('back'); await press('back'); await press('up');
+    const afterHours = await capture('15-after-hours-picker');
+    check('After Hours has a different colourful picker card', !afterHours.front.equals(menu.front));
+    await press('ok'); await press('ok'); await press('ok'); await press('up', 6); await wait(1250);
+    check('After Hours begins empty and keeps a separate history',
+      hasComposition(await savedComposition('after-hours', 1), Array(6).fill(1), 1, 1));
+    await press('back'); await press('back'); await press('up');
+    const seaGlass = await capture('16-sea-glass-picker');
+    check('Sea Glass has a third colourful picker card', !seaGlass.front.equals(afterHours.front));
+    await press('ok'); await press('ok'); await press('up', 4); await wait(1250);
+    check('Sea Glass starts with its own empty canvas and storage',
+      hasComposition(await savedComposition('sea-glass', 2), Array(4).fill(0), 0, 2));
+    await press('back'); await press('back'); await press('up'); await press('ok'); await press('ok');
+    check('Coming back to Kilim restores the original full drawing',
+      hasComposition(await savedComposition('kilim-reopened'), fullColumns, 2)
+      && full.front.equals((await readFrames()).front));
 
+    await press('back'); await press('up'); await press('ok');
+    await capture('19-clear-confirm', false);
+    await press('back');
+    check('Back cancels Start Fresh without replacing the saved composition',
+      hasComposition(await savedComposition('clear-cancelled'), fullColumns, 2));
+    await press('down'); await press('ok');
     await press('down', 75);
     const unwound = await capture('17-empty-boundary');
     await press('down', 2);
     await wait(1250);
     const emptyNoOp = await readFrames();
     check('Unwinding clamps at zero and further reverse detents leave it unchanged',
-      hasComposition(await savedComposition('empty-boundary'), [], 2, 2)
+      hasComposition(await savedComposition('empty-boundary'), [], 2)
       && unwound.front.equals(emptyNoOp.front) && unwound.back.equals(emptyNoOp.back));
+    await press('back');
     await press('back');
     await press('back');
     await wait(350);
@@ -368,13 +406,13 @@ if (command === 'serve') {
     const storagePath = `/ext/apps_data/jsrunner/${manifest.id}.localstorage.json`;
     const storageQuery = `path=${encodeURIComponent(storagePath)}`;
     const stored = JSON.parse(await getText(server.url, `/api/storage/read?${storageQuery}`));
-    stored.data['composition-v1'] = '{invalid composition';
+    stored.data['drawing-v2-0'] = '{invalid composition';
     await getText(server.url, `/api/storage/write?${storageQuery}`, 'POST', JSON.stringify(stored));
     since = Date.now();
     await runNode([cli, 'app', 'run', '--addr', address]);
     await wait(900);
     await outcome('malformed-save-relaunch');
-    await press('ok');
+    await press('ok'); await press('ok');
     const recovered = await capture('18-malformed-recovered');
     check('Malformed saved state recovers to the original empty loom',
       recovered.front.equals(empty.front) && recovered.back.equals(empty.back));
@@ -384,9 +422,253 @@ if (command === 'serve') {
       hasComposition(await savedComposition('recovered-new-column'), [0], 0));
     await press('back');
     await press('back');
+    await press('back');
     await wait(350);
     await outcome('recovered-back-exit', true);
+    await getText(server.url, settingsQuery, 'PUT', JSON.stringify({ version: settings.version, values: { drawing_sound: true } }));
+    check('Native Setup stores the opt-in sound preference',
+      JSON.parse(await getText(server.url, settingsQuery)).values?.drawing_sound === true);
+    since = Date.now();
+    await runNode([cli, 'app', 'run', '--addr', address]);
+    await wait(900);
+    const stream = await fetch(`${server.url}/_emu/events`, { signal: audioEnd.signal });
+    assert.equal(stream.status, 200);
+    audioRead = (async () => {
+      const reader = stream.body.getReader();
+      const decode = new TextDecoder();
+      let pending = "";
+      try {
+        for (;;) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          pending += decode.decode(value, { stream: true });
+          let boundary;
+          while ((boundary = pending.indexOf("\n\n")) !== -1) {
+            const event = pending.slice(0, boundary);
+            pending = pending.slice(boundary + 2);
+            if (event.startsWith("event: audio\ndata: ")) {
+              const data = JSON.parse(event.slice(19));
+              if (data.action === "play") audioEvents.push(data.seconds);
+            }
+          }
+        }
+      } catch (error) {
+        if (!audioEnd.signal.aborted) throw error;
+      }
+    })();
+    await press('ok'); await press('ok');
+    await press('ok');
+    await press('up', 3);
+    check('Opt-in produces app audio on the emulator speaker',
+      audioEvents.some(seconds => seconds > .05 && seconds < .07)
+      && audioEvents.some(seconds => seconds > .015 && seconds < .03));
+    await wait(1200);
+    const preAccent = await savedComposition('pre-accent-position');
+    assert(preAccent.columns.length < 11);
+    await press('up', 11 - preAccent.columns.length);
+    await wait(1200);
+    const beforeAuto = await savedComposition('before-auto-sound');
+    assert.equal(beforeAuto.columns.length, 11);
+    const beforeAutoAudio = audioEvents.length;
+    await press('start');
+    const isAutoTap = seconds => seconds > .026 && seconds < .028;
+    const isAccent = seconds => seconds > .032 && seconds < .034;
+    const autoTaps = () => audioEvents.slice(beforeAutoAudio).filter(s => isAutoTap(s) || isAccent(s));
+    const deadline = Date.now() + 7800;
+    while (autoTaps().length < 4 && Date.now() < deadline) await wait(40);
+    await press('start');
+    const rhythm = audioEvents.slice(beforeAutoAudio);
+    const afterAuto = await savedComposition('after-auto-sound');
+    check('Auto plays one clack per stitch, with a brighter replacement at the colour crossing',
+      rhythm.length >= 4 && isAutoTap(rhythm[0]) && isAccent(rhythm[1])
+      && rhythm.slice(2).every(isAutoTap)
+      && afterAuto.columns.length - beforeAuto.columns.length === rhythm.length);
+    await wait(1200);
+    check('Pausing Auto stops its audio feedback', audioEvents.length === beforeAutoAudio + rhythm.length);
+    report.audioEvents = audioEvents;
+    const originalDrawnFrame = (await readFrames()).front;
+    await press('back'); await press('down'); await press('ok'); await press('up');
+    const rugPreview = await capture('22-diamond-rug-preview', false);
+    const lit = (frame, x, y) => frame.subarray((y * 72 + x) * 3, (y * 72 + x + 1) * 3).some(v => v > 0);
+    check('Diamond Rug uses the shared card split with a full-height swatch at right',
+      !rugPreview.front.equals(originalDrawnFrame) && !lit(rugPreview.front, 35, 0)
+      && lit(rugPreview.front, 36, 0) && lit(rugPreview.front, 71, 15));
+    await press('back');
+    check('Cancelling pattern preview leaves the existing drawing unchanged',
+      JSON.stringify(await savedComposition('pattern-cancelled')) === JSON.stringify(afterAuto));
+    await press('ok'); await press('up'); await press('ok');
+    check('Separate rug starts blank without clearing the original',
+      (await readFrames()).front.equals(empty.front)
+      && JSON.stringify(await savedComposition('original-while-rug-open')) === JSON.stringify(afterAuto));
+    await press('up', 17); await wait(1250);
+    const rugMade = await capture('23-diamond-rug-drawing', false);
+    const savesPath = `/ext/apps_data/jsrunner/${manifest.id}.localstorage.json`;
+    const readSlots = async () => JSON.parse(await getText(server.url,`/api/storage/read?path=${encodeURIComponent(savesPath)}`)).data;
+    const slots = await readSlots();
+    const rugSaved = JSON.parse(slots["drawing-v3-rug-0"]);
+    check('Rug stitches write only to their own save slot',
+      rugSaved.pattern === 'rug' && rugSaved.columns.length === 17
+      && JSON.stringify(JSON.parse(slots["drawing-v2-0"])) === JSON.stringify(afterAuto));
+    await press('back'); await press('back'); await press('back'); await wait(350);
+    await outcome('rug-exit', true);
+    since = Date.now();
+    await runNode([cli, 'app', 'run', '--addr', address]); await wait(900); await press('ok'); await press('ok');
+    check('Reopening Weft remembers the selected rug and its exact drawing',
+      rugMade.front.equals((await readFrames()).front));
+    await press('back'); await press('down'); await press('ok'); await press('down'); await press('ok');
+    check('Switching back restores the original exactly and leaves the rug intact',
+      originalDrawnFrame.equals((await readFrames()).front)
+      && (await readSlots())["drawing-v3-rug-0"] === slots["drawing-v3-rug-0"]);
 
+    await press('back'); await press('back');
+    await press('ok'); await press('up', 2);
+    const herringbonePreview = await capture('25-herringbone-preview', false);
+    await press('ok');
+    check('Herringbone has a distinct preview card and starts a separate blank drawing',
+      !herringbonePreview.front.equals(rugPreview.front) && await seesFront(empty.front, 'fail-herringbone-open'));
+    await press('up', 7); await wait(1250);
+    const loose = await capture('29-herringbone-loose', false);
+    const isThread = seconds => seconds > .023 && seconds < .025;
+    const isLock = seconds => seconds > .042 && seconds < .044;
+    const isUnwind = seconds => seconds > .017 && seconds < .019;
+    const motifStartAudio = audioEvents.length;
+    await press('up'); await wait(350);
+    const locked = await capture('30-herringbone-locked', false);
+    const headChanged = (a,b) => Array.from({length:16},(_,y)=>y*72*3)
+      .some(i=>!a.subarray(i,i+7*3).equals(b.subarray(i,i+7*3)));
+    check('Herringbone draws the whole visible lock and exactly one completion sound',
+      headChanged(loose.front, locked.front) && audioEvents.slice(motifStartAudio).length === 1 && isLock(audioEvents[motifStartAudio]));
+    await press('down'); await wait(400);
+    check('Undo reopens the motif and plays only the undo sound',
+      await seesFront(loose.front, 'fail-herringbone-unwind')
+      && audioEvents.length === motifStartAudio + 2 && isUnwind(audioEvents[motifStartAudio+1]));
+    await press('up'); await wait(250); await press('up'); await wait(1250);
+    check('The lock cue is followed by a regular dry stitch on the next detent',
+      audioEvents.length === motifStartAudio + 4 && isLock(audioEvents[motifStartAudio+2]) && isThread(audioEvents[motifStartAudio+3]));
+    const herringboneDrawing = await capture('26-herringbone-drawing', false);
+    await press('back'); await press('down'); await press('ok'); await press('up');
+    const patchworkPreview = await capture('27-patchwork-preview', false);
+    await press('start');
+    check('Patchwork is visually distinct and opens an independent blank drawing',
+      !patchworkPreview.front.equals(herringbonePreview.front) && await seesFront(empty.front, 'fail-patchwork-open'));
+    await press('ok'); await press('up', 11); await wait(1250);
+    const patchworkDrawing = await capture('28-patchwork-drawing', false);
+    const newSlots = await readSlots();
+    check('Both new patterns save exactly their own stitches without changing Original or Diamond Rug',
+      hasComposition(JSON.parse(newSlots["drawing-v3-herringbone-0"]), Array(9).fill(0), 0)
+      && hasComposition(JSON.parse(newSlots["drawing-v3-patchwork-0"]), Array(11).fill(1), 1)
+      && newSlots["drawing-v3-rug-0"] === slots["drawing-v3-rug-0"]
+      && newSlots["drawing-v2-0"] === slots["drawing-v2-0"]);
+    await press('back'); await press('back'); await press('back'); await wait(350);
+    await outcome('patchwork-exit', true);
+    since = Date.now();
+    await runNode([cli, 'app', 'run', '--addr', address]); await wait(900);
+    await press('ok'); await press('ok');
+    check('Relaunch remembers Patchwork and restores the exact drawing', await seesFront(patchworkDrawing.front, 'fail-patchwork-restore'));
+    await press('back'); await press('down'); await press('ok'); await press('down'); await press('ok');
+    check('The wheel moves backward from Patchwork to the saved Herringbone', await seesFront(herringboneDrawing.front, 'fail-herringbone-restore'));
+    await press('back'); await press('down'); await press('ok'); await press('up', 2); await press('ok');
+    check('The picker wraps forward from Patchwork to the preserved Original', await seesFront(originalDrawnFrame, 'fail-original-wrap'));
+
+    await press('back');
+    await press('up');
+    await press('ok');
+    await press('ok');
+    const reset = await capture('21-new-drawing', false);
+    check('Confirmed New Drawing replaces the old composition with an empty canvas',
+      hasComposition(await savedComposition('clear-confirmed'), [], 0, 0)
+      && reset.front.equals(empty.front));
+    check('Start Fresh leaves both other palette saves unchanged',
+      hasComposition(await savedComposition('after-hours-survived-reset', 1), Array(6).fill(1), 1, 1)
+      && hasComposition(await savedComposition('sea-glass-survived-reset', 2), Array(4).fill(0), 0, 2));
+    await outcome('sound-and-new-drawing');
+    await press('back');
+    await press('back');
+    await press('back');
+    await wait(350);
+    await outcome('new-drawing-exit', true);
+
+    since = Date.now();
+    await runNode([cli, 'app', 'run', '--addr', address]); await wait(900);
+    await press('ok'); await press('ok');
+    await press('start');
+    const checkpointDeadline = Date.now() + 7800;
+    let checkpoint;
+    do {
+      checkpoint = await savedComposition('auto-checkpoint');
+      if (checkpoint.columns.length > 0) break;
+      await wait(100);
+    } while (Date.now() < checkpointDeadline);
+    // The timer is time-based; slow frames can legitimately reduce stitch
+    // count. Focused fake-clock tests give the exact eight-stitch cadence.
+    const checkpointCount = checkpoint.columns.length;
+    const checkpointColumns = Array(checkpointCount).fill(0);
+    check('Continuous Auto persists the first checkpoint without pause or exit',
+      checkpointCount > 0 && checkpointCount <= 9 && hasComposition(checkpoint, checkpointColumns, 0));
+    // Stop from the firmware API, not Back/Start: the app gets no in-app save action.
+    await runNode([cli, 'app', 'stop', '--addr', address]);
+    await wait(250);
+    await outcome('interrupted-auto-exit', true);
+    check('Forced stop leaves the exact Auto checkpoint intact',
+      hasComposition(await savedComposition('after-auto-interruption'), checkpointColumns, 0));
+    since = Date.now();
+    await runNode([cli, 'app', 'run', '--addr', address]); await wait(900);
+    await press('ok'); await press('ok');
+    const reopenedCheckpoint = await readFrames();
+    await wait(1200);
+    const pausedCheckpoint = await readFrames();
+    check('Auto checkpoint relaunches paused on both displays',
+      !reopenedCheckpoint.front.equals(empty.front)
+      && reopenedCheckpoint.front.equals(pausedCheckpoint.front)
+      && reopenedCheckpoint.back.equals(pausedCheckpoint.back));
+    await press('down'); await wait(1200);
+    check('The reopened loom unwinds from exactly the persisted checkpoint',
+      hasComposition(await savedComposition('unwind-after-checkpoint'), checkpointColumns.slice(1), 0));
+
+    if (process.env.WEFT_CAPTURE_CATALOG === '1') {
+      // Make complete, varied designs through the normal controls, not injected images.
+      async function fillCatalog(stage, pattern, palette, sections) {
+        await press('back'); await press('up'); await press('ok'); await press('ok');
+        for (const [i, columns] of sections.entries()) {
+          if (i) await press('ok');
+          await press('up', columns);
+        }
+        await capture(stage);
+        const path = `/ext/apps_data/jsrunner/${manifest.id}.localstorage.json`;
+        const slot = JSON.parse(await getText(server.url, `/api/storage/read?path=${encodeURIComponent(path)}`));
+        const actual = JSON.parse(slot.data[`drawing-v3-${pattern}-${palette}`]);
+        const expected = sections.flatMap((n, i) => Array(n).fill(i % 3));
+        check(`${pattern}: complete catalog image is a real saved 72-column drawing`,
+          actual.pattern === pattern && hasComposition(actual, expected, (sections.length - 1) % 3, palette));
+      }
+      await press('back'); await press('down'); await press('ok'); await press('down'); await press('ok');
+      await fillCatalog('catalog-patchwork', 'patchwork', 0, [18, 18, 18, 18]);
+      await press('back'); await press('back'); await press('up'); await press('ok'); await press('up', 2); await press('ok');
+      await fillCatalog('catalog-herringbone', 'herringbone', 1, [16, 16, 16, 16, 8]);
+      await press('back'); await press('back'); await press('up'); await press('ok'); await press('up');
+      await capture('catalog-pattern-picker');
+      await press('ok');
+      await fillCatalog('catalog-diamond-rug', 'rug', 2, [18, 18, 18, 18]);
+      // Switch to the Original in the same palette. Its four saved starter
+      // columns are from wheel input earlier in this clean native run.
+      await press('back'); await press('down'); await press('ok'); await press('down'); await press('ok');
+      const originalStarter = await savedComposition('catalog-original-starter', 2);
+      check('Original catalog capture starts from its own four input-generated columns',
+        hasComposition(originalStarter, Array(4).fill(0), 0, 2));
+      await press('up', 12);
+      for (const columns of [12, 16, 12, 16]) {
+        await press('ok');
+        await press('up', columns);
+      }
+      await capture('catalog-original');
+      const originalCatalog = await savedComposition('catalog-original-full', 2);
+      const originalFull = [16, 12, 16, 12, 16].flatMap((n, i) => Array(n).fill(i % 3));
+      check('Original: complete catalog image is a real saved 72-column drawing',
+        hasComposition(originalCatalog, originalFull, 1, 2));
+
+    }
+    await press('back'); await press('back'); await press('back'); await wait(350);
+    await outcome('checkpoint-smoke-exit', true);
     // Firmware loads its own storage envelope before Weft can read the composition key.
     const damagedEnvelope = '{"format_version":1,"data":';
     await getText(server.url, `/api/storage/write?${storageQuery}`, 'POST', damagedEnvelope);
@@ -406,6 +688,8 @@ if (command === 'serve') {
     report.error = String(error?.message || error);
     process.exitCode = 1;
   } finally {
+    audioEnd.abort();
+    if (audioRead) await audioRead;
     if (server) {
       try {
         const logs = await barLog(server.port);

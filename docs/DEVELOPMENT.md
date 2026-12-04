@@ -30,15 +30,27 @@ The smoke check typechecks the source, builds `dist/dev.studio149.weft.tgz`, sta
 | BUSY CLI | `0.6.0` |
 | BUSY library | `0.21.1` |
 | TypeScript | `6.0.3` |
-| Vite | `8.1.4` |
+| Vite | `8.1.6` |
 | Official emulator | `v0.1.0-beta.8` |
 | Emulator commit | `dc97750700d5a8921d7b34a598b786bbd9381139` |
 | Firmware | `1.5.1` |
 | Firmware API / minimum app API | `27.16.0` |
 
-The exact app dependencies live in `package.json` and `package-lock.json`; the setup and smoke checks use `scripts/versions.json`. Change the related pins together and verify the resulting package in the emulator. This repository's emulator baseline is independent of the private Lab and Lights Out; preparing Weft does not upgrade either existing project.
+The exact app dependencies live in `package.json` and `package-lock.json`; the setup and smoke checks use `scripts/versions.json`. The app and the CLI resolve the same patched Vite version via the npm override. Change the related pins together and verify the resulting package in the emulator. This repository's emulator baseline is independent of the private Lab and Lights Out; preparing Weft does not upgrade either existing project.
 
 TypeScript is a source language here. The BUSY build produces the JavaScript app archive installed by the firmware. Node, npm, Vite and the emulator are development tools and are not shipped inside the app.
+
+## Catalog preparation
+
+From a clean checkout, run `npm run build` and then `npm run catalog:prepare` with the pinned emulator. The second command prepares the official submission bundle, adds the four control descriptions from `docs/catalog-controls.json`, and writes the PR template to `submission/PR-DESCRIPTION.md`. Only the generated app manifest belongs in the existing catalog PR.
+
+## Catalog captures
+
+Run `WEFT_CAPTURE_CATALOG=1 npm run smoke` to capture complete Patchwork,
+Herringbone, Diamond Rug and Original designs through the actual wheel and button
+paths. Only native `*-front.png` and `*-back.png` files are eligible;
+the generated `@8x` views are only for inspection. Select the catalog images
+in `screenshots/` and verify their provenance in the smoke report.
 
 ## Commands
 
@@ -54,17 +66,17 @@ TypeScript is a source language here. The BUSY build produces the JavaScript app
 `npm run smoke` checks these visible behaviors in a fresh emulator state:
 
 1. The app launches cleanly into its palette menu. Both wheel directions change and restore the menu selection.
-2. OK opens the loom. Twelve clockwise detents persist exactly twelve columns. After OK changes the thread, eight more detents persist twenty columns with the correct thread sequence; three counterclockwise detents leave exactly seventeen. The check reads Weft's saved composition through the ordinary device storage API, as well as comparing native frames.
+2. OK opens the pattern picker; Back cancels without writing, and OK or Start opens the selected loom. Twelve clockwise detents persist exactly twelve columns. After OK changes the thread, eight more detents persist twenty columns with the correct thread sequence; three counterclockwise detents leave exactly seventeen. The check reads Weft's saved composition through the ordinary device storage API, as well as comparing native frames.
 3. Start enables automatic weaving, and a second Start leaves the frame stable for longer than an automatic tick.
-4. Back returns to the menu, and a second Back exits cleanly.
+4. Back opens drawing options, then returns to the palette picker. Back from there exits cleanly.
 5. Launching again and opening the loom restores the same saved canvas and thread. Automatic weaving remains paused; Back still exits cleanly.
 6. A manual wheel movement takes control from automatic weaving. The paused composition stays stable, and the third thread adds columns without recolouring previous choices.
 7. Consecutive wheel detents create exactly 71 columns with their expected thread history. Automatic weaving adds the last column, pauses at 72 and leaves both screens stable. Further clockwise input and Start preserve the full piece.
-8. Reversing from full removes one column; automatic weaving can fill that space and pause again. Switching to After Hours and Sea Glass recolours the same piece without changing its stored thread choices.
+8. Reversing from full removes one column; automatic weaving can fill that space and pause again. After Hours and Sea Glass start separate drawings; returning to Kilim restores the first drawing.
 9. Unwinding beyond the full canvas clamps at zero. Further reverse turns keep the empty canvas unchanged.
 10. After a clean exit, the check replaces only Weft's saved composition string in its **own disposable emulator state** with malformed data through the ordinary device storage API. Relaunch must recover to the original empty loom, accept a new column, save valid data and exit cleanly. No real device, persistent development session or desktop emulator approval state is involved.
 
-11. A separate relaunch starts with a damaged firmware storage file. The check reads back the fresh empty envelope before sending any input and confirms Back exits cleanly.
+The native scenario also checks the four actual preview frames, forward/reverse pattern selection, blank new patterns, exact restore after relaunch, and each pattern’s isolated save.
 
 The check also verifies the firmware API version, installed tool versions, native frame sizes and each captured PNG with the pinned emulator's catalog PNG checker. It inspects the official app lifecycle/error log. Wheel detents are separated by 120 ms, matching the interval in the official emulator's recorded quick-wheel test; this smoke does not measure maximum physical input speed. This is native runtime evidence, not a physical-device test or a promise of catalog acceptance.
 
@@ -101,7 +113,7 @@ Build output, npm dependencies and `.busy-artifacts/` are ignored by Git. A smok
 
 The native PNGs are **72 × 16** for the front display and **160 × 80** for the rear. Enlarged previews are for inspection. Select and review final native screenshots separately when preparing a catalog submission; the smoke checker uses the rules bundled in its pinned emulator and does not replace a fresh check of the live catalog guidance.
 
-The full Kilim, After Hours and Sea Glass screenshots are built by actual wheel and button input, then recoloured through the app's palette menu. They are not injected compositions or generated mockups. The malformed-state fixture is used only after those captures, to verify recovery.
+The drawing screenshots are built by actual wheel and button input, and the pattern previews come from the running app. They are not injected compositions or generated mockups. The malformed-state fixture is used only after those captures, to verify recovery.
 
 ## Interactive local development
 

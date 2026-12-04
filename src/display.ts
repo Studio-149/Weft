@@ -7,7 +7,7 @@ type Elements = ReturnType<typeof frame>;
 export function createPresenter(send: (elements: Elements) => Promise<unknown>): (view: ViewState) => Promise<void> {
   let acknowledged: Record<string, string> | undefined;
   return async view => {
-    const elements = frame(view.composition, view.screen, view.automatic, view.saveStatus);
+    const elements = frame(view.composition, view.screen, view.automatic, view.saveStatus, view.picker, view.clearFailed, view.optionIndex, view.patternPreview, view.patternFailed, view.patternFromPalette, view.recovering);
     const next: Record<string, string> = {};
     const changed: Elements = [];
     for (const element of elements) {
@@ -16,8 +16,8 @@ export function createPresenter(send: (elements: Elements) => Promise<unknown>):
       if (acknowledged?.[element.id] !== signature) changed.push(element);
     }
     if (changed.length === 0) return;
-    // The device may apply this draw even if the reply is lost. Until it
-    // acknowledges, the next frame must also restore any edits the user undoes.
+    // A lost reply can follow a successful device draw. Resend the full next frame
+    // so an intervening undo restores every affected element.
     acknowledged = undefined;
     await send(changed);
     acknowledged = next;

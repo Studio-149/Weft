@@ -29,7 +29,7 @@ jobs:
       - name: Check the weave model
         run: npm test
       - name: Typecheck, build and exercise the native app
-        run: npm run smoke
+        run: WEFT_CAPTURE_CATALOG=1 npm run smoke
       - name: Verify packaged notices and launcher icons
         run: |
           app=dev.studio149.weft
@@ -38,7 +38,7 @@ jobs:
           done
       - name: Keep the native verification report and screenshots
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: weft-native-smoke
           path: .busy-artifacts/

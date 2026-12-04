@@ -1,6 +1,6 @@
 # Weft
 
-Weft is Studio 149's native BUSY Bar pixel loom. Preserve the name **Weft**, repository `Studio-149/Weft`, and app ID `dev.studio149.weft`. Version 1.0.1 continues the verified 0.1.0 baseline; inspect its code and [validation record](docs/VALIDATION.md) before extending it. Do not replace it with a new scaffold.
+Weft is Studio 149's native BUSY Bar pixel loom. Preserve the name **Weft**, repository `Studio-149/Weft`, and app ID `dev.studio149.weft`. Read the [validation record](docs/VALIDATION.md) and [catalog submission](docs/SUBMISSION.md) before changing the four-pattern app. Preserve compatibility with the twelve local drawing slots.
 
 Read [README.md](README.md), [APP-BRIEF.md](docs/APP-BRIEF.md), [DEVELOPMENT.md](docs/DEVELOPMENT.md), and the [next task](docs/FIRST-TASK.md).
 
@@ -12,12 +12,12 @@ Use stock firmware and supported app APIs. Keep emulator sources and protections
 
 ## Product scope
 
-- Start with one weave, three curated palettes, manual weave/unwind, gentle auto-weave and one locally saved composition.
+- Keep the four patterns and three curated palettes. Each combination has its own locally saved drawing.
 - The palette menu selects the whole palette. OK inside the loom selects the next thread colour. Keep those actions distinct and make their context visible.
 - Bound the canvas/history at 72 columns. Clockwise adds columns; counterclockwise removes newest columns. Clamp at both ends. Auto-weave pauses at the full edge; it must not silently erase the piece.
-- Palette changes recolour the existing colour indices. The active thread colour affects only new columns. Retain the actual column history so unwinding reveals the real preceding composition.
-- Back from the loom pauses and returns to the menu. Back from the menu saves and exits. Long Back remains the firmware's exit gesture.
-- Read the brief before adding new modes, galleries, network features or a second saved piece. Preserve the public app's independence from the private Lab.
+- Pick a palette, then a pattern. Changing either opens a different drawing. The active thread colour affects only new columns. Preserve the actual column history and existing storage keys.
+- Back from the loom pauses and opens drawing options. Back again returns to the palettes, then exits. Long Back remains the firmware's exit gesture.
+- Read the brief before adding new modes, galleries, network features or additional drawing slots. Preserve the public app's independence from the private Lab.
 
 ## Runtime and rendering
 
@@ -29,8 +29,8 @@ Use stock firmware and supported app APIs. Keep emulator sources and protections
 - Use stable element IDs and stable types for each ID. Keep a background drawn during transitions so the firmware does not expose a blank/loading frame.
 - Start with the default 128 KiB heap, bounded arrays and compact drawing data. Avoid an element per pixel. Measure drawing cost before increasing automatic cadence.
 - Automatic weaving should be deliberate and non-overlapping. Avoid accumulating overdue animation steps after a stall.
-- Save compact, versioned state after a quiet interval and on deliberate pause/menu/exit. Avoid per-frame writes. Validate stored values and recover safely from malformed data.
-- Preserve the failed-save protection: keep the only unsaved copy open after a failed Back retry, with visible feedback. Firmware long Back remains a deliberate forced exit. When the storage API throws on read, prevent app writes while browsing palettes until the user chooses New weave. Firmware may present a damaged backing file as empty. Document that limit.
+- Save compact, versioned state after a quiet interval, every four seconds during active Auto, and on deliberate pause/menu/exit. Avoid per-frame writes. Validate stored values and recover safely from malformed data.
+- Preserve the failed-save protection: keep the only unsaved copy open after a failed Back retry, with visible feedback. Firmware long Back remains a deliberate forced exit. After a read failure, palette browsing must not overwrite an unread composition; only the explicitly labelled New weave action starts a replacement.
 - Weft needs no external data, accounts, telemetry, runtime secrets, shared-volume changes or brightness changes.
 
 ## Build and verification

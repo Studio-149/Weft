@@ -8,3 +8,6 @@ coverage/
 .env
 .env.*
 !.env.example
+
+# Local output from the official catalog preparation command.
+/submission/

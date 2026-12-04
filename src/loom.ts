@@ -8,11 +8,65 @@ export const PALETTES = [
   { name: "Sea Glass", threads: ["Jade", "Mint", "Pearl"], colors: ["#42DCC4", "#A4DFAD", "#F2F1DF"], shadows: ["#1E6259", "#4A654D", "#69695F"] },
 ] as const;
 
+/** Longitudinal colour bands shared by the visible crossing and Auto audio. */
+export function weaveCrossing(column: number): number {
+  return Math.floor(column / 12) % 2;
+}
+
+export function crossingThread(thread: number, crossing: number): number {
+  return (thread + 1 + crossing) % THREAD_COUNT;
+}
+
+export const PATTERNS = ["original", "rug", "herringbone", "patchwork"] as const;
+export type Pattern = typeof PATTERNS[number];
+export const PATTERN_NAMES: Record<Pattern, string> = {
+  original: "Original", rug: "Diamond Rug", herringbone: "Herringbone", patchwork: "Patchwork",
+};
+const MOTIF_WIDTH = { rug: 18, herringbone: 8, patchwork: 9 } as const;
+
+export function motifWidth(pattern: Pattern): number {
+  return pattern === "original" ? 0 : MOTIF_WIDTH[pattern];
+}
+
+export function securedColumns(count: number, pattern: Pattern): number {
+  const size = motifWidth(pattern);
+  return size ? count - count % size : count;
+}
+
+export type StitchCue = "thread" | "motif-lock" | "unwind" | "full";
+export function stitchCue(before: number, after: number, pattern: Pattern): StitchCue | undefined {
+  if (pattern === "original" || before === after) return;
+  if (after < before) return "unwind";
+  if (after === WIDTH) return "full";
+  return securedColumns(after, pattern) > securedColumns(before, pattern) ? "motif-lock" : "thread";
+}
+
+export function isPattern(value: unknown): value is Pattern {
+  return PATTERNS.some(pattern => pattern === value);
+}
+export function rugThread(column: number, thread: number): number {
+  return (thread + 1 + Math.floor(column / MOTIF_WIDTH.rug)) % THREAD_COUNT;
+}
+export function crossingColourChanged(columns: readonly number[], column: number, pattern?: Pattern): boolean {
+  if (column <= 0) return false;
+  return accentThread(pattern ?? "original", column - 1, columns[column - 1])
+    !== accentThread(pattern ?? "original", column, columns[column]);
+}
+
+/** The same accent index drives visible bands/tiles and Auto's brighter clack. */
+export function accentThread(pattern: Pattern, column: number, thread: number): number {
+  if (pattern === "rug") return rugThread(column, thread);
+  if (pattern === "herringbone") return (thread + 1 + Math.floor(column / MOTIF_WIDTH.herringbone)) % THREAD_COUNT;
+  if (pattern === "patchwork") return (thread + 1 + Math.floor(column / MOTIF_WIDTH.patchwork)) % THREAD_COUNT;
+  return crossingThread(thread, weaveCrossing(column));
+}
+
 export interface Composition {
   version: 1;
   palette: number;
   thread: number;
   columns: number[];
+  pattern?: Exclude<Pattern, "original">;
 }
 
 export function newComposition(): Composition {
@@ -33,7 +87,8 @@ export function restoreComposition(raw: string | null): Composition {
     if (value.version !== 1 || !isIndex(value.palette, PALETTES.length) || !isIndex(value.thread, THREAD_COUNT)
       || !Array.isArray(value.columns) || value.columns.length > WIDTH
       || !value.columns.every((column: unknown) => isIndex(column, THREAD_COUNT))) return newComposition();
-    return { version: 1, palette: value.palette, thread: value.thread, columns: value.columns.slice() as number[] };
+    return { version: 1, palette: value.palette, thread: value.thread, columns: value.columns.slice() as number[],
+      ...(isPattern(value.pattern) && value.pattern !== "original" ? { pattern: value.pattern } : {}) };
   } catch {
     return newComposition();
   }

@@ -1,8 +1,10 @@
 # Weft
 
-Turn the BUSY Bar wheel to weave a ribbon of light, one column per detent. Reverse to undo, press OK to change the next thread, and switch palettes to recolour the same piece. Automatic weaving stops at the edge. A saved piece reopens paused. Weft works offline.
+Turn the BUSY Bar wheel to weave one stitch at a time and turn it back to undo. Choose Original, Diamond Rug, Herringbone, or Patchwork, then pair it with one of three palettes. Each combination keeps its own drawing. Auto checkpoints progress, stops at the edge, and reopens paused. Optional sound follows the stitches and motif closures.
 
-This is Studio 149's first catalog submission of Weft, in **Art**. The release uses the default 128 KiB heap. The front display carries the artwork. The rear shows the palette, thread, progress and controls. The [validation record](https://github.com/Studio-149/Weft/blob/main/docs/VALIDATION.md) links to native captures and test results. Testing used the official emulator with stock firmware 1.5.1 and API 27.16.0.
+This is Studio 149’s first catalog submission of Weft, in **Art**. The four-pattern 1.0.2 candidate replaces the earlier one-pattern source pin. The default 128 KiB heap is unchanged. The front display carries the artwork; the rear shows the next thread, progress and controls.
+
+The [submission record](https://github.com/Studio-149/Weft/blob/main/docs/SUBMISSION.md) links the current release checks. Reuse the existing [catalog PR #326](https://github.com/busy-app/busy-apps-catalog/pull/326) when updating this entry.
 
 # Author checklist
 
@@ -17,4 +19,4 @@ This is Studio 149's first catalog submission of Weft, in **Art**. The release u
 
 # AI usage
 
-**Fully AI-generated.** Under Studio 149's direction, AI wrote the app-specific code, tests and documentation and created the original weave artwork and launcher icons. The code tracks a reversible 72-column composition, renders the threads, handles the physical controls and saves the piece locally. The starter and bundled libraries are credited in the source and package. The five catalog screenshots are captures of the running app in the official emulator.
+**Fully AI-generated.** Under Studio 149’s direction, AI wrote the app-specific code, tests and documentation and created the original weave artwork, launcher icons and sound cues. The builder and bundled libraries are credited in the source and package. All seven catalog screenshots are captures of the running app in the official emulator on stock firmware 1.5.1 / API 27.16.0.

@@ -2,25 +2,24 @@
 
 **Every turn leaves a thread.**
 
-Turn the BUSY Bar wheel and weave a small ribbon of light. Build it one column at a time, change the next thread, then unwind and try a different path. Leave the finished piece on your desk or let it grow at a gentle automatic pace.
+Turn the BUSY Bar wheel to weave a ribbon of light. Draw one stitch at a time, change the next thread colour, or turn back to unpick a stitch. Leave a finished weave on your desk or watch it grow in Auto.
 
-## Three palettes
+## Four patterns, three palettes
 
-- **Kilim:** clay, oat and indigo.
-- **After Hours:** orchid, cobalt and amber.
-- **Sea Glass:** jade, mint and pearl.
+- **Original:** two ribbons cross over and under.
+- **Diamond Rug:** repeating medallions and a woven border.
+- **Herringbone:** slanted bands that reverse direction.
+- **Patchwork:** staggered tiles with little woven flowers.
 
-Each palette colours the same weave differently. Choosing another palette preserves the pattern you made; choosing another thread changes the columns you weave next.
+Each pattern in Kilim, After Hours and Sea Glass keeps its own drawing. Nothing gets replaced when you try another combination. In the three denser patterns, the next stitch travels across the weave and the motif sharpens when it locks in. Turn on Drawing sound in Setup to hear the stitch, lock and undo cues.
 
 ## Controls
 
-In the palette menu, turn the wheel to choose a palette and press OK or Start to open the loom.
+Choose a palette, then a pattern. Press OK or Start to open its canvas.
 
-- Turn clockwise to weave; turn counterclockwise to undo the newest columns.
-- Press OK to choose the next thread colour.
-- Press Start to start or pause automatic weaving. Turning the wheel also pauses it.
-- Press Back to return to the palette menu; press Back again to save and exit.
+- Turn right to add a stitch and left to undo one.
+- Press OK to change the next thread colour.
+- Press Start to toggle Auto. Turning the wheel also pauses it.
+- Press Back for Resume, Start Fresh or Pattern. Back again returns to the palette picker.
 
-The 72-column canvas stops when full and keeps your finished piece visible. Unwind to make room or return to an empty loom. The rear screen shows the palette, next thread, progress and controls.
-
-Weft works offline without an account. It remembers one composition locally and reopens with automatic weaving paused.
+The full 72-column weave stays on screen. The rear display shows the next thread, progress and controls. Weft works offline, checkpoints Auto progress as it draws, and reopens paused.

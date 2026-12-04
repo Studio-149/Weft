@@ -2,43 +2,50 @@
 
 **Every turn leaves a thread.**
 
-A small pixel loom for BUSY Bar, by **Studio 149**. Turn the wheel to weave a ribbon of light, unwind it, and choose the colour of the next thread. Keep one piece on your desk and return to it later.
+A small pixel loom for BUSY Bar, by **Studio 149**. Turn the wheel to weave a ribbon of light, unwind it, and choose the colour of the next thread. Keep a separate drawing for each palette and pattern, and return to any of them later.
 
-**Weft 1.0.1** entered the BUSY JS Apps Contest in **Art** on 4 December 2026. Follow [catalog PR #326](https://github.com/busy-app/busy-apps-catalog/pull/326) for review and publication status. The [submission record](docs/SUBMISSION.md) identifies the exact release, and the [validation record](docs/VALIDATION.md) covers its emulator tests.
+**Weft 1.0.2** is the four-pattern Art entry in [catalog PR #326](https://github.com/busy-app/busy-apps-catalog/pull/326). See [validation](docs/VALIDATION.md) and [submission status](docs/SUBMISSION.md).
 
-## Three palettes, one composition
+## Three palettes, four patterns, twelve drawing slots
 
-| Palette | Threads |
-| --- | --- |
-| Kilim | Clay, Oat, Indigo |
-| After Hours | Orchid, Cobalt, Amber |
-| Sea Glass | Jade, Mint, Pearl |
+Pick a palette, then use the wheel to preview **Original, Diamond Rug, Herringbone
+or Patchwork**. Like the palette picker, it shows the name and position on the left
+and a swatch on the right. The opened drawing keeps the full display.
+Each palette and pattern has its own drawing. A combination you've never opened
+starts blank, and the Bar remembers the last pattern used in each palette.
+Existing Original and Diamond Rug drawings stay where they were.
 
-The front carries the weave. The rear shows the palette, next thread, progress and controls. Palette changes recolour the existing piece; changing the active thread affects future columns.
-
-Actual native emulator output, enlarged for inspection:
-
-![Kilim weave](docs/emulator/13-full-kilim-front@8x.png)
-
-![After Hours weave](docs/emulator/15-full-after-hours-front@8x.png)
-
-![Sea Glass weave](docs/emulator/16-full-sea-glass-front@8x.png)
-
-## Controls
+[Native screenshots of all four patterns and the rear display](screenshots).
 
 | Where | Control | Action |
 | --- | --- | --- |
-| Palette menu | Wheel | Select a palette |
-| Palette menu | OK or Start | Open the loom |
-| Loom | Wheel clockwise / counterclockwise | Weave / unwind one column per detent |
-| Loom | OK | Choose the next thread colour |
-| Loom | Start | Start or pause gentle automatic weaving |
-| Loom | Back | Pause, save and return to the palette menu |
-| Palette menu | Back | Save and exit |
+| BUSY Bar app launcher | Setup | Turn Drawing sound on or off for Weft (off by default) |
+| Palette picker | Wheel, then OK or Start | Choose a palette and go to the pattern picker |
+| Drawing | Wheel right / left | Draw / undo one column per click |
+| Drawing | OK | Pick the next colour; previous strokes stay put |
+| Drawing | Start | Start or pause automatic drawing |
+| Drawing | Back | Save and open drawing options |
+| Drawing options | Wheel, then OK | Resume, Start Fresh, or Pattern |
+| Pattern | Wheel, then OK or Start | Preview and open the pattern’s separate drawing |
+| Start Fresh confirmation | OK / Back | Clear this drawing only / cancel |
+| Pattern picker | Back | Return to the palette picker or drawing options |
+| Drawing options / palette picker | Back | Return to the palette picker / exit Weft |
 
-Turning the wheel pauses automatic weaving. The canvas holds 72 columns and stops when full. Unwinding removes the newest thread choices; keep unwinding to return to an empty loom. Relaunch restores the piece with automatic weaving paused.
+Turning the wheel pauses Auto. Auto draws with the selected colour, while the
+crossing ribbon alternates by design. Auto stops at 72 columns, checkpoints about
+every four seconds while it is weaving, and saves when paused normally. Drawings
+reopen paused. The optional sound gives quiet feedback for manual drawing, colour
+selection and a full canvas. In Auto, every visible stitch gets a crisp clack,
+with a higher clack in place of the usual one when the crossing ribbon changes
+colour in Original. On Diamond Rug, Herringbone and Patchwork, the shuttle
+travels across the pattern and unfinished stitches sit a shade darker. A
+motif snaps into full contrast when it closes, with a deeper clack in place
+of the normal stitch; undo gives a softer tick. The wheel and Auto use the
+same visible timing. The full canvas has its own cue. Pausing Auto stops the sound.
 
-Weft works entirely on the Bar, without an account, external service or network setup. It stores one small composition locally. If saving fails, the rear shows **UNSAVED** and Back retries while keeping the piece open. Holding Back still forces an exit and discards unsaved changes. If the storage API reports a read error, Weft shows **LOAD FAILED**. Back exits, and **New weave** starts a replacement. Stock firmware 1.5.1 can reset a damaged storage file before Weft receives it. In that case the loom opens empty.
+Weft works entirely on the Bar, without an account, external service or network
+setup. If saving fails, Weft keeps the drawing open for a retry rather than
+dropping the only copy.
 
 ## Develop
 

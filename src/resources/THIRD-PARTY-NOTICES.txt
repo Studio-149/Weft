@@ -1,6 +1,6 @@
 Weft licenses and acknowledgements
 
-Weft, including its pixel artwork and icons
+Weft, including its pixel artwork, icons and synthesized sound cues
 Copyright (c) 2026 Studio 149
 
 BUSY app starter (@busy-app/create-app 0.5.0)
