@@ -1,6 +1,6 @@
 # First-release follow-up
 
-Weft 1.0.1 is the first catalog release candidate. Inspect the current [validation record](VALIDATION.md) before making changes. Preserve completed functionality and the app's public identity.
+Weft 1.0.1 was submitted to the Art category in [catalog PR #326](https://github.com/busy-app/busy-apps-catalog/pull/326). Inspect the current [validation record](VALIDATION.md) before making changes. Preserve completed functionality and the app's public identity.
 
 ## Ready-to-use prompt
 
@@ -26,10 +26,10 @@ composition's compatibility, one in-flight draw, bounded state and infrequent
 storage writes. Run only the checks needed for the change and required CI gates.
 Update the validation and changelog with observed evidence.
 
-Before submission or an update, read the live catalog guidance and the current
-submission record. Use real native screenshots and a tested public source SHA.
-Follow the user's current session authorization for external actions. Continue an
-existing entry when appropriate rather than creating duplicate submissions.
+For review feedback, check BUSY catalog PR #326 and the submission record.
+Keep changes for this entry in that PR and pin any app update to its tested
+public source. Use real native screenshots. Follow the user's current session
+authorization for external actions.
 ```
 
 ## Physical review

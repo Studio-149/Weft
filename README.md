@@ -4,7 +4,7 @@
 
 A small pixel loom for BUSY Bar, by **Studio 149**. Turn the wheel to weave a ribbon of light, unwind it, and choose the colour of the next thread. Keep one piece on your desk and return to it later.
 
-**Weft 1.0.1** is the first catalog release candidate. The [validation record](docs/VALIDATION.md) identifies the exact build, native emulator evidence and remaining physical-device checks. [Submission status](docs/SUBMISSION.md) is recorded separately; Weft has not been published in the catalog.
+**Weft 1.0.1** entered the BUSY JS Apps Contest in **Art** on 4 December 2026. Follow [catalog PR #326](https://github.com/busy-app/busy-apps-catalog/pull/326) for review and publication status. The [submission record](docs/SUBMISSION.md) identifies the exact release, and the [validation record](docs/VALIDATION.md) covers its emulator tests.
 
 ## Three palettes, one composition
 
