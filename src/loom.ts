@@ -17,9 +17,16 @@ export function crossingThread(thread: number, crossing: number): number {
   return (thread + 1 + crossing) % THREAD_COUNT;
 }
 
-export function crossingColourChanged(columns: readonly number[], column: number): boolean {
-  return column > 0
-    && crossingThread(columns[column - 1], weaveCrossing(column - 1))
+export type Pattern = "original" | "rug";
+export const PATTERN_NAMES: Record<Pattern, string> = { original: "Original", rug: "Diamond Rug" };
+export function rugThread(column: number, thread: number): number {
+  return (thread + 1 + Math.floor(column / 18)) % THREAD_COUNT;
+}
+export function crossingColourChanged(columns: readonly number[], column: number, pattern?: Pattern): boolean {
+  if (column <= 0) return false;
+  return pattern === "rug"
+    ? rugThread(column - 1, columns[column - 1]) !== rugThread(column, columns[column])
+    : crossingThread(columns[column - 1], weaveCrossing(column - 1))
       !== crossingThread(columns[column], weaveCrossing(column));
 }
 
@@ -28,6 +35,7 @@ export interface Composition {
   palette: number;
   thread: number;
   columns: number[];
+  pattern?: "rug";
 }
 
 export function newComposition(): Composition {
@@ -48,7 +56,8 @@ export function restoreComposition(raw: string | null): Composition {
     if (value.version !== 1 || !isIndex(value.palette, PALETTES.length) || !isIndex(value.thread, THREAD_COUNT)
       || !Array.isArray(value.columns) || value.columns.length > WIDTH
       || !value.columns.every((column: unknown) => isIndex(column, THREAD_COUNT))) return newComposition();
-    return { version: 1, palette: value.palette, thread: value.thread, columns: value.columns.slice() as number[] };
+    return { version: 1, palette: value.palette, thread: value.thread, columns: value.columns.slice() as number[],
+      ...(value.pattern === "rug" ? { pattern: "rug" } : {}) };
   } catch {
     return newComposition();
   }

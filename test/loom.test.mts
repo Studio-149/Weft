@@ -76,3 +76,18 @@ test("every palette and mode emits a bounded, valid native XPM2 grid", () => {
     changePalette(state, 1);
   }
 });
+
+test("Diamond Rug fills all rows for every palette while the original still renders unchanged", () => {
+  const state = {...newComposition(), columns: Array(WIDTH).fill(0)};
+  for(let palette=0; palette<PALETTES.length; palette+=1) {
+    state.palette=palette;
+    const original=weaveBitmap(state,false);
+    const rug=weaveBitmap({...state,pattern:"rug"},false);
+    assert.notEqual(rug,original);
+    assert.match(rug,/72 16 14 1/);
+    const rows=rug.split("\n").slice(-16);
+    assert.equal(rows.length,16);
+    assert.ok(rows.every(row=>row.length===72 && !row.includes(".")));
+    assert.equal(weaveBitmap(state,false),original);
+  }
+});

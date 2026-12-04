@@ -467,6 +467,39 @@ if (command === 'serve') {
     await wait(1200);
     check('Pausing Auto stops its audio feedback', audioEvents.length === beforeAutoAudio + rhythm.length);
     report.audioEvents = audioEvents;
+    const originalDrawnFrame = (await readFrames()).front;
+    await press('back'); await press('down'); await press('ok'); await press('up');
+    const rugPreview = await capture('22-diamond-rug-preview', false);
+    check('Diamond Rug preview uses the full height and differs from the original drawing',
+      !rugPreview.front.equals(originalDrawnFrame) && rugPreview.front[0] + rugPreview.front[1] + rugPreview.front[2] > 0
+      && rugPreview.front.slice(-3).some(c => c > 0));
+    await press('back');
+    check('Cancelling pattern preview leaves the existing drawing unchanged',
+      JSON.stringify(await savedComposition('pattern-cancelled')) === JSON.stringify(afterAuto));
+    await press('ok'); await press('up'); await press('ok');
+    check('Separate rug starts blank without clearing the original',
+      (await readFrames()).front.equals(empty.front)
+      && JSON.stringify(await savedComposition('original-while-rug-open')) === JSON.stringify(afterAuto));
+    await press('up', 17); await wait(1250);
+    const rugMade = await capture('23-diamond-rug-drawing', false);
+    const savesPath = `/ext/apps_data/jsrunner/${manifest.id}.localstorage.json`;
+    const readSlots = async () => JSON.parse(await getText(server.url,`/api/storage/read?path=${encodeURIComponent(savesPath)}`)).data;
+    const slots = await readSlots();
+    const rugSaved = JSON.parse(slots["drawing-v3-rug-0"]);
+    check('Rug stitches write only to their own save slot',
+      rugSaved.pattern === 'rug' && rugSaved.columns.length === 17
+      && JSON.stringify(JSON.parse(slots["drawing-v2-0"])) === JSON.stringify(afterAuto));
+    await press('back'); await press('back'); await press('back'); await wait(350);
+    await outcome('rug-exit', true);
+    since = Date.now();
+    await runNode([cli, 'app', 'run', '--addr', address]); await wait(900); await press('ok');
+    check('Reopening Weft remembers the selected rug and its exact drawing',
+      rugMade.front.equals((await readFrames()).front));
+    await press('back'); await press('down'); await press('ok'); await press('up'); await press('ok');
+    check('Switching back restores the original exactly and leaves the rug intact',
+      originalDrawnFrame.equals((await readFrames()).front)
+      && (await readSlots())["drawing-v3-rug-0"] === slots["drawing-v3-rug-0"]);
+
     await press('back');
     await press('up');
     await press('ok');

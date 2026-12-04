@@ -1,5 +1,15 @@
 # Weft validation
 
+## 0.7.0 separate Diamond Rug drawings
+
+Diamond Rug uses all 16 rows and has its own blank canvas in each palette.
+Original uses the previous save keys. Previewing a pattern does not select it
+or write a drawing. The stock emulator opened a blank rug from an existing
+Original, drew and saved the rug, exited, reopened the selected rug, and
+switched back to the byte-equivalent Original drawing without changing the
+rug save. The focused tests exercised slot isolation, corrupt-slot handling,
+all three palettes, and cancellation.
+
 ## 0.6.0 Auto colour accent
 
 Auto uses the renderer's crossing-ribbon colour calculation. At a colour

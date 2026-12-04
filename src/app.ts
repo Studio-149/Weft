@@ -1,13 +1,15 @@
-import { WIDTH, crossingColourChanged, newComposition, nextThread, restoreComposition, turn, type Composition } from "./loom.ts";
+import { WIDTH, crossingColourChanged, newComposition, nextThread, restoreComposition, turn, type Composition, type Pattern } from "./loom.ts";
 
-export type Screen = "menu" | "options" | "confirm" | "loom";
+export type Screen = "menu" | "options" | "confirm" | "pattern" | "loom";
 export type SoundCue = "draw" | "colour" | "full" | "auto" | "auto-accent";
 export type SaveStatus = "saved" | "pending" | "failed" | "unavailable";
 export interface ViewState {
   composition: Composition;
   screen: Screen;
   picker?: number;
-  restartSelected?: boolean;
+  optionIndex?: number;
+  patternPreview?: Pattern;
+  patternFailed?: boolean;
   clearFailed?: boolean;
   automatic: boolean;
   saveStatus: SaveStatus;
@@ -19,6 +21,8 @@ export interface WeftRuntime {
   write(value: string): void;
   readPalette?(palette: number): string | null;
   selectPalette?(palette: number): void;
+  readPattern?(palette: number, pattern: Pattern): string | null;
+  selectPattern?(palette: number, pattern: Pattern): void;
   draw(view: ViewState): Promise<void>;
   onInput(handler: (event: BusyInputEvent) => void): () => void;
   later(callback: () => void, milliseconds: number): number;
@@ -46,7 +50,9 @@ export function runWeft(runtime: WeftRuntime): void {
 
   let screen: ViewState["screen"] = "menu";
   let picker = state.palette;
-  let restartSelected = false;
+  let optionIndex = 0;
+  let patternPreview: Pattern = "original";
+  let patternFailed = false;
   let soundEnabled = false;
   try { soundEnabled = runtime.readSound?.() === true; } catch { /* Optional preference. */ }
   let clearFailed = false;
@@ -111,8 +117,8 @@ export function runWeft(runtime: WeftRuntime): void {
 
   function snapshot(): ViewState {
     return {
-      composition: { version: 1, palette: state.palette, thread: state.thread, columns: state.columns.slice() },
-      screen, automatic, saveStatus, picker, restartSelected, clearFailed,
+      composition: { ...state, columns: state.columns.slice() },
+      screen, automatic, saveStatus, picker, optionIndex, patternPreview, patternFailed, clearFailed,
     };
   }
 
@@ -163,7 +169,7 @@ export function runWeft(runtime: WeftRuntime): void {
         changed();
         if (column === WIDTH) { pause(); persist(); }
         autoCue = { column, sound: column === WIDTH ? "full"
-          : crossingColourChanged(state.columns, column - 1) ? "auto-accent" : "auto" };
+          : crossingColourChanged(state.columns, column - 1, state.pattern) ? "auto-accent" : "auto" };
       }
       requestDraw();
     }
@@ -181,12 +187,13 @@ export function runWeft(runtime: WeftRuntime): void {
 
   function openDrawing(): void {
     screen = "loom";
-    restartSelected = false;
+    optionIndex = 0;
     requestDraw();
   }
   function newDrawing(): void {
     const next = newComposition();
     next.palette = state.palette;
+    if (state.pattern === "rug") next.pattern = "rug";
     try {
       runtime.write(JSON.stringify(next));
     } catch {
@@ -205,14 +212,35 @@ export function runWeft(runtime: WeftRuntime): void {
     try { runtime.selectPalette?.(state.palette); } catch { /* The new drawing was saved. */ }
     openDrawing();
   }
+  function pickPattern(): void {
+    if (patternPreview === (state.pattern ?? "original")) { openDrawing(); return; }
+    if (dirty) persist();
+    if (dirty || loadUnavailable) { patternFailed = true; requestDraw(); return; }
+    try {
+      const incoming = restoreComposition(runtime.readPattern?.(state.palette, patternPreview) ?? null);
+      incoming.palette = state.palette;
+      if (patternPreview === "rug") incoming.pattern = "rug"; else delete incoming.pattern;
+      runtime.selectPattern?.(state.palette, patternPreview);
+      state = incoming;
+      saveStatus = "saved";
+      patternFailed = false;
+      openDrawing();
+    } catch {
+      patternFailed = true;
+      requestDraw();
+    }
+  }
   function back(): void {
+    if (screen === "pattern") {
+      patternFailed = false; screen = "options"; requestDraw(); return;
+    }
     if (screen === "confirm") {
       clearFailed = false; screen = loadUnavailable ? "menu" : "options"; requestDraw(); return;
     }
     pause();
     persist();
     if (screen === "loom") {
-      screen = "options"; restartSelected = false; requestDraw();
+      screen = "options"; optionIndex = 0; requestDraw();
     } else if (screen === "options") {
       if (!(dirty && saveStatus === "failed")) {
         screen = "menu"; picker = state.palette;
@@ -256,7 +284,10 @@ export function runWeft(runtime: WeftRuntime): void {
     if (stopped) return;
     if (event.key === "encoder") {
       if (screen === "menu") browse(event.delta);
-      else if (screen === "options") { restartSelected = !restartSelected; requestDraw(); }
+      else if (screen === "options") { optionIndex = (optionIndex + event.delta + 3) % 3; requestDraw(); }
+      else if (screen === "pattern") {
+        patternPreview = patternPreview === "original" ? "rug" : "original"; patternFailed = false; requestDraw();
+      }
       else if (screen === "loom") {
         const wasAutomatic = automatic;
         pause();
@@ -273,9 +304,12 @@ export function runWeft(runtime: WeftRuntime): void {
     if (event.action !== "short") return;
     if (event.key === "back") { back(); return; }
     if (screen === "confirm") { if (event.key === "ok") newDrawing(); return; }
+    if (screen === "pattern") { if (event.key === "ok") pickPattern(); return; }
     if (screen === "options") {
-      if (restartSelected) { clearFailed = false; screen = "confirm"; requestDraw(); }
-      else openDrawing();
+      if (optionIndex === 1) { clearFailed = false; screen = "confirm"; requestDraw(); }
+      else if (optionIndex === 2) {
+        patternPreview = state.pattern ?? "original"; patternFailed = false; screen = "pattern"; requestDraw();
+      } else openDrawing();
       return;
     }
     if (screen === "menu") {

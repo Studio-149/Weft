@@ -19,3 +19,20 @@ test("the legacy drawing migrates to its own palette, and a reset cannot clear a
   adapter.selectPalette(0);
   assert.deepEqual(JSON.parse(adapter.read()!).columns, [0, 0]);
 });
+
+test("rug has a separate blank slot per palette; it cannot overwrite original or a neighboring rug", () => {
+  const values = new Map<string,string>();
+  const store = createDrawingStorage({ getItem: key => values.get(key) ?? null, setItem: (key,value) => void values.set(key,value) });
+  const original = {...newComposition(), columns: [2,0,1]};
+  const rug = {...newComposition(), pattern: "rug", columns: [1,1]};
+  store.write(JSON.stringify(original));
+  assert.deepEqual(JSON.parse(store.readPattern(0,"rug")), {...newComposition(), pattern: "rug"});
+  store.write(JSON.stringify(rug)); store.selectPattern(0,"rug");
+  assert.deepEqual(JSON.parse(store.read()!), rug);
+  assert.deepEqual(JSON.parse(store.readPattern(0,"original")), original);
+  assert.deepEqual(JSON.parse(store.readPattern(1,"rug")).columns, []);
+  values.set("drawing-v3-rug-0","malformed");
+  assert.deepEqual(JSON.parse(store.read()!), {...newComposition(), pattern: "rug"});
+  store.selectPattern(0,"original");
+  assert.deepEqual(JSON.parse(store.read()!), original);
+});

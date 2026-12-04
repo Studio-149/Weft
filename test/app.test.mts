@@ -288,3 +288,28 @@ test("Auto substitutes one brighter clack exactly when the crossing ribbon chang
   assert.deepEqual(cues.slice(4).filter(([, cue]) => cue === "auto-accent"), [[25, "auto-accent"]]);
   assert.equal(cues.length, 14);
 });
+
+test("Pattern preview can be cancelled, and opening Diamond Rug restores its own history", async () => {
+  const original = {...newComposition(), columns: [1,2,1]};
+  const h = harness(JSON.stringify(original)); let rug: string | null = null;
+  let attached: "original" | "rug" = "original";
+  const latch = h.runtime.write;
+  h.runtime.write = value => { if (JSON.parse(value).pattern === "rug") rug=value; else latch(value); };
+  h.runtime.readPattern = (_palette, pattern) => pattern === "rug" ? rug : h.stored();
+  h.runtime.selectPattern = (_palette, pattern) => { attached=pattern; };
+  h.start(); await settle(); h.press("ok"); h.press("back"); h.turn(-1); h.press("ok"); h.turn(1); await settle();
+  assert.equal(h.view().patternPreview,"rug");
+  h.press("back"); await settle();
+  assert.equal(h.view().screen,"options");
+  assert.equal(attached,"original");
+  h.press("ok"); h.turn(1); h.press("ok"); await settle();
+  assert.equal(h.view().composition.pattern,"rug");
+  assert.deepEqual(h.view().composition.columns,[]);
+  h.turn(1); await h.advance(1100);
+  assert.deepEqual(JSON.parse(h.stored()!),original);
+  h.press("back"); h.turn(-1); h.press("ok"); h.turn(1); h.press("ok"); await settle();
+  assert.deepEqual(h.view().composition,original);
+  h.press("back"); h.turn(-1); h.press("ok"); h.turn(1); h.press("ok"); await settle();
+  assert.deepEqual(h.view().composition.columns,[0]);
+  assert.equal(attached,"rug");
+});

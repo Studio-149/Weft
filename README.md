@@ -4,13 +4,13 @@
 
 A small pixel loom for BUSY Bar, by **Studio 149**. Turn the wheel to weave a ribbon of light, unwind it, and choose the colour of the next thread. Keep one piece on your desk and return to it later.
 
-**Current work:** 0.6.0 playtest build. Weft remains on 0.x for device testing. Version 1.0.0 is reserved for the competition submission; no entry or release has been made. The [validation record](docs/VALIDATION.md) identifies the exact build, native emulator evidence and remaining physical-device checks. [Submission status](docs/SUBMISSION.md) is recorded separately; Weft has not been published in the catalog.
+**Current work:** 0.7.0 playtest build. Weft remains on 0.x for device testing. Version 1.0.0 is reserved for the competition submission; no entry or release has been made. The [validation record](docs/VALIDATION.md) identifies the exact build, native emulator evidence and remaining physical-device checks. [Submission status](docs/SUBMISSION.md) is recorded separately; Weft has not been published in the catalog.
 
-## Three palettes, three saved drawings
+## Three palettes, two patterns, six drawing slots
 
-Kilim, After Hours and Sea Glass each remember their own drawing and next
-colour. An existing single drawing from an older test build opens in the palette
-it was last saved under; the other two start empty.
+Kilim, After Hours and Sea Glass each have separate Original and Diamond Rug drawings.
+Diamond Rug starts blank. Existing drawings remain under Original. The Bar remembers
+the last pattern used in each palette.
 
 | Where | Control | Action |
 | --- | --- | --- |
@@ -20,8 +20,9 @@ it was last saved under; the other two start empty.
 | Drawing | OK | Pick the next colour; previous strokes stay put |
 | Drawing | Start | Start or pause automatic drawing |
 | Drawing | Back | Save and open drawing options |
-| Drawing options | Wheel, then OK | Resume or Start Fresh |
-| Start Fresh confirmation | OK / Back | Clear this palette only / cancel |
+| Drawing options | Wheel, then OK | Resume, Start Fresh, or Pattern |
+| Pattern | Wheel, then OK | Preview and open the pattern’s separate drawing |
+| Start Fresh confirmation | OK / Back | Clear this drawing only / cancel |
 | Drawing options / picker | Back | Return to the palette picker / exit Weft |
 
 Turning the wheel pauses Auto. Auto draws with the selected colour, while the

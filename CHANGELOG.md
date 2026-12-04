@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.0 — Diamond Rug
+
+- Added a full-height rug pattern with its own blank canvas and independent save in each palette.
+- Back → Pattern previews and opens either pattern. Returning to Original brings back the original piece.
+
 ## 0.6.0 — Auto colour accent
 
 - Auto replaces the ordinary clack with a higher one on a visible crossing-ribbon colour change, never playing both.
