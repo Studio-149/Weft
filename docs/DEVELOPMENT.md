@@ -64,6 +64,8 @@ TypeScript is a source language here. The BUSY build produces the JavaScript app
 9. Unwinding beyond the full canvas clamps at zero. Further reverse turns keep the empty canvas unchanged.
 10. After a clean exit, the check replaces only Weft's saved composition string in its **own disposable emulator state** with malformed data through the ordinary device storage API. Relaunch must recover to the original empty loom, accept a new column, save valid data and exit cleanly. No real device, persistent development session or desktop emulator approval state is involved.
 
+11. A separate relaunch starts with a damaged firmware storage file. The check reads back the fresh empty envelope before sending any input and confirms Back exits cleanly.
+
 The check also verifies the firmware API version, installed tool versions, native frame sizes and each captured PNG with the pinned emulator's catalog PNG checker. It inspects the official app lifecycle/error log. Wheel detents are separated by 120 ms, matching the interval in the official emulator's recorded quick-wheel test; this smoke does not measure maximum physical input speed. This is native runtime evidence, not a physical-device test or a promise of catalog acceptance.
 
 Paused screenshots wait for the idle save and its visible acknowledgement before capture. The comparisons deliberately expect a static paused canvas and status display. The single automatic-weaving screenshot is captured while it runs; catalog choices come from settled paused states. If a later, deliberate design change adds animation, update the corresponding check to validate that behavior explicitly.

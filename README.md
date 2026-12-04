@@ -4,7 +4,7 @@
 
 A small pixel loom for BUSY Bar, by **Studio 149**. Turn the wheel to weave a ribbon of light, unwind it, and choose the colour of the next thread. Keep one piece on your desk and return to it later.
 
-**Current work:** 1.0.0 first-release candidate. The [validation record](docs/VALIDATION.md) identifies the exact build, native emulator evidence and remaining physical-device checks. [Submission status](docs/SUBMISSION.md) is recorded separately; Weft has not been published in the catalog.
+**Weft 1.0.1** is the first catalog release candidate. The [validation record](docs/VALIDATION.md) identifies the exact build, native emulator evidence and remaining physical-device checks. [Submission status](docs/SUBMISSION.md) is recorded separately; Weft has not been published in the catalog.
 
 ## Three palettes, one composition
 
@@ -38,7 +38,7 @@ Actual native emulator output, enlarged for inspection:
 
 Turning the wheel pauses automatic weaving. The canvas holds 72 columns and stops when full. Unwinding removes the newest thread choices; keep unwinding to return to an empty loom. Relaunch restores the piece with automatic weaving paused.
 
-Weft works entirely on the Bar, without an account, external service or network setup. It stores one small composition locally. If saving fails, the rear shows **UNSAVED** and Back retries while keeping the piece open. Holding Back still forces an exit and discards unsaved changes. If an existing save cannot be read, browsing palettes leaves it untouched; the error menu offers an explicit **New weave** action.
+Weft works entirely on the Bar, without an account, external service or network setup. It stores one small composition locally. If saving fails, the rear shows **UNSAVED** and Back retries while keeping the piece open. Holding Back still forces an exit and discards unsaved changes. If the storage API reports a read error, Weft shows **LOAD FAILED**. Back exits, and **New weave** starts a replacement. Stock firmware 1.5.1 can reset a damaged storage file before Weft receives it. In that case the loom opens empty.
 
 ## Develop
 

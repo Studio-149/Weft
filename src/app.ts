@@ -99,9 +99,11 @@ export function runWeft(runtime: WeftRuntime): void {
       await runtime.draw(snapshot());
       reportedDrawError = false;
     } catch {
-      if (!reportedDrawError) runtime.report("display request failed; waiting for the next update.");
+      if (stopped) return;
+      if (!reportedDrawError) runtime.report("display request failed; retrying in one second.");
       reportedDrawError = true;
       nextDrawAt = runtime.now() + DRAW_BACKOFF_MS;
+      redrawPending = true;
     } finally {
       drawing = false;
       if (redrawPending && !stopped) requestDraw();

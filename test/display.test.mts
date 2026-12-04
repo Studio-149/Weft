@@ -33,6 +33,27 @@ test("a failed draw does not acknowledge or suppress the next identical update",
   assert.equal(sent.length, 2);
 });
 
+test("undo restores the actual display after a draw landed but its acknowledgement was lost", async () => {
+  const device = new Map<string, ReturnType<typeof frame>[number]>();
+  let dropReply = false;
+  const present = createPresenter(async elements => {
+    for (const element of elements) device.set(element.id, element);
+    if (dropReply) throw new Error("reply lost");
+  });
+  const view: ViewState = { composition: newComposition(), screen: "loom", automatic: false, saveStatus: "saved" };
+  await present(view);
+  const emptyFrame = new Map(device);
+  turn(view.composition, 1);
+  dropReply = true;
+  await assert.rejects(present(view), /reply lost/);
+  assert.notDeepEqual(device, emptyFrame);
+
+  turn(view.composition, -1);
+  dropReply = false;
+  await present(view);
+  assert.deepEqual(device, emptyFrame);
+});
+
 test("every mode keeps the same element IDs and types, including visible unsaved feedback", () => {
   const state = newComposition();
   const identity = frame(state, "menu", false).map(e => `${e.id}:${e.type}`);

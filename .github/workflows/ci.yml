@@ -30,6 +30,12 @@ jobs:
         run: npm test
       - name: Typecheck, build and exercise the native app
         run: npm run smoke
+      - name: Verify packaged notices and launcher icons
+        run: |
+          app=dev.studio149.weft
+          for asset in resources/THIRD-PARTY-NOTICES.txt appmeta/icon_front_8x8.png appmeta/icon_back_11x11.png; do
+            tar -xOzf "dist/$app.tgz" "$app/$asset" | cmp - "src/$asset"
+          done
       - name: Keep the native verification report and screenshots
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

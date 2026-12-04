@@ -186,6 +186,7 @@ if (command === 'serve') {
   try {
     manifest = JSON.parse(await readFile(join(appDir, 'src/appmeta/manifest.json'), 'utf8'));
     report.appId = manifest.id;
+    report.appVersion = manifest.version;
     assert.equal(manifest.id, 'dev.studio149.weft', 'This interaction check is for Weft.');
     for (const [name, expected] of Object.entries({ '@busy-app/cli': pins.cli, '@busy-app/busy-lib': pins.busyLib, typescript: pins.typescript, vite: pins.vite })) {
       const pkg = JSON.parse(await readFile(join(appDir, 'node_modules', name, 'package.json'), 'utf8'));
@@ -385,6 +386,21 @@ if (command === 'serve') {
     await press('back');
     await wait(350);
     await outcome('recovered-back-exit', true);
+
+    // Firmware loads its own storage envelope before Weft can read the composition key.
+    const damagedEnvelope = '{"format_version":1,"data":';
+    await getText(server.url, `/api/storage/write?${storageQuery}`, 'POST', damagedEnvelope);
+    assert.equal(await getText(server.url, `/api/storage/read?${storageQuery}`), damagedEnvelope);
+    since = Date.now();
+    await runNode([cli, 'app', 'run', '--addr', address]);
+    await wait(900);
+    await outcome('damaged-storage-relaunch');
+    const resetStore = JSON.parse(await getText(server.url, `/api/storage/read?${storageQuery}`));
+    check('Firmware resets the damaged storage envelope before user input',
+      resetStore.format_version === 1 && resetStore.data != null && Object.keys(resetStore.data).length === 0);
+    await press('back');
+    await wait(350);
+    await outcome('damaged-storage-back-exit', true);
     report.passed = true;
   } catch (error) {
     report.error = String(error?.message || error);

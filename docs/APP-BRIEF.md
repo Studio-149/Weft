@@ -6,7 +6,7 @@
 **App ID:** `dev.studio149.weft` · **Intended catalog category:** `art`  
 **License:** MIT · **Platform:** native BUSY Bar app, stock firmware.
 
-The 1.0.0 first-release candidate continues the 0.1.0 interaction baseline and targets stock firmware 1.5.1 / API 27.16.0. The woven renderer, named thread feedback and native acceptance checks refine that baseline. Actual emulator and physical verification are recorded separately in [VALIDATION.md](VALIDATION.md).
+The 1.0.1 first-release candidate continues the 0.1.0 interaction baseline and targets stock firmware 1.5.1 / API 27.16.0. The woven renderer, named thread feedback and native acceptance checks refine that baseline. Actual emulator and physical verification are recorded separately in [VALIDATION.md](VALIDATION.md).
 
 ## Purpose
 
@@ -55,7 +55,7 @@ Keep one versioned local record: palette, active thread and at most 72 column ch
 
 Save after a quiet period and on deliberate pause, menu or exit. Changes can be coalesced; do not write after every rendered frame. If persistence fails, retain the in-memory piece and avoid repeated immediate retries. The rear shows UNSAVED, and a failed Back retry keeps the menu open. Clear that indication only after a successful save. Firmware long Back deliberately forces exit and loses unsaved changes.
 
-A read failure is distinct from a malformed composition: show LOAD FAILED, leave the unread stored piece untouched during palette browsing, and allow Back to exit. The error menu's explicit New weave action starts a replacement composition. Malformed or unsupported composition values still recover to an empty loom as described above.
+When the storage API throws on read, show LOAD FAILED and suppress app writes while browsing. Back exits and New weave starts a replacement. Malformed composition values open as an empty loom. Stock firmware 1.5.1 can also reset a damaged backing file before the app receives a value.
 
 ## Milestones
 

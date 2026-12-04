@@ -1,6 +1,6 @@
 # First-release follow-up
 
-Weft has progressed from the 0.1.0 interaction probe toward the 1.0.0 release candidate. Inspect the current [validation record](VALIDATION.md) before making changes. Preserve completed functionality and the app's public identity.
+Weft 1.0.1 is the first catalog release candidate. Inspect the current [validation record](VALIDATION.md) before making changes. Preserve completed functionality and the app's public identity.
 
 ## Ready-to-use prompt
 

@@ -144,6 +144,40 @@ test("draw failure backs off and sends only the newest queued state", async () =
   assert.equal(h.errors.length, 1);
 });
 
+test("the idle menu retries once per second until the display acknowledges it", async () => {
+  const h = harness();
+  h.blockPaint(async () => { throw new Error("display unavailable"); });
+  h.start(); await settle();
+  await h.advance(2999);
+  assert.equal(h.frames.length, 3);
+  assert.equal(h.errors.length, 1);
+  assert.equal(h.timers.size, 1);
+
+  h.blockPaint(async () => {});
+  await h.advance(1);
+  assert.equal(h.frames.length, 4);
+  assert.deepEqual(h.view(), h.frames[0]);
+  assert.equal(h.timers.size, 0);
+});
+
+test("automatic weaving holds its place through display failures and Back cancels the retry", async () => {
+  const h = harness();
+  h.start(); await settle(); h.press("ok"); await settle();
+  h.blockPaint(async () => { throw new Error("display unavailable"); });
+  h.press("start"); await settle();
+  await h.advance(3500);
+  assert.ok(h.frames.every(view => view.composition.columns.length === 0));
+  assert.equal(h.writes.length, 0);
+  assert.equal(h.errors.length, 1);
+
+  h.press("back"); h.press("back");
+  const drawsBeforeExit = h.frames.length;
+  await h.advance(5000);
+  assert.equal(h.listening(), false);
+  assert.equal(h.timers.size, 0);
+  assert.equal(h.frames.length, drawsBeforeExit);
+});
+
 test("an unreadable save survives palette browsing and exit without being overwritten", async () => {
   const h = harness("previous inaccessible composition");
   h.runtime.read = () => { throw new Error("unavailable"); };

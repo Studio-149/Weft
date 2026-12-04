@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-03T23:55:49.120Z",
+  "checkedAt": "2026-12-04T19:09:34.111Z",
   "node": "24.22.3",
   "nodeMajor": 24,
   "emulatorRepository": "https://github.com/busy-app/busybar-emulator.git",
@@ -166,6 +166,18 @@
     {
       "name": "recovered-back-exit: app exited cleanly",
       "passed": true
+    },
+    {
+      "name": "damaged-storage-relaunch: app is running cleanly",
+      "passed": true
+    },
+    {
+      "name": "Firmware resets the damaged storage envelope before user input",
+      "passed": true
+    },
+    {
+      "name": "damaged-storage-back-exit: app exited cleanly",
+      "passed": true
     }
   ],
   "screenshots": {
@@ -284,8 +296,8 @@
         "file": "06-auto-front.png",
         "width": 72,
         "height": 16,
-        "bytes": 268,
-        "sha256": "b729c41227dc6328c9e67ecde62d96d92848b22b9392e8ee79fce8d2a7ddc264",
+        "bytes": 261,
+        "sha256": "e9bfef6f552de0755e45fbef5047a76e99ee6a6091c9525d276a0cbada78155b",
         "catalog": {
           "verdict": "pass"
         }
@@ -294,8 +306,8 @@
         "file": "06-auto-back.png",
         "width": 160,
         "height": 80,
-        "bytes": 600,
-        "sha256": "b79181e2e63638bdcaef873b98486a95a9478f0c332feda1c63de0e79dbe1ede",
+        "bytes": 602,
+        "sha256": "bf5541146a46c0eca6c10b160d50b4a872d54bfc5c48e0be36c2b600ea83f2fe",
         "catalog": {
           "verdict": "pass"
         }
@@ -1303,14 +1315,14 @@
         {
           "kind": "app",
           "text": "Launch dev.studio149.weft (heap 128 KiB)",
-          "time": 1796342151254,
-          "at": 1796342151254
+          "time": 1796411376827,
+          "at": 1796411376827
         },
         {
           "kind": "info",
           "text": "dev.studio149.weft [JsLocalStorage] Failed to open file: \"/ext/apps_data/jsrunner/dev.studio149.weft.localstorage.json\".",
-          "time": 1796342151275,
-          "at": 1796342151275,
+          "time": 1796411376864,
+          "at": 1796411376864,
           "note": "no saved data yet: the app's first launch, this is normal"
         }
       ]
@@ -1324,14 +1336,14 @@
         {
           "kind": "app",
           "text": "Launch dev.studio149.weft (heap 128 KiB)",
-          "time": 1796342151254,
-          "at": 1796342151254
+          "time": 1796411376827,
+          "at": 1796411376827
         },
         {
           "kind": "info",
           "text": "dev.studio149.weft [JsLocalStorage] Failed to open file: \"/ext/apps_data/jsrunner/dev.studio149.weft.localstorage.json\".",
-          "time": 1796342151275,
-          "at": 1796342151275,
+          "time": 1796411376864,
+          "at": 1796411376864,
           "note": "no saved data yet: the app's first launch, this is normal"
         }
       ]
@@ -1345,21 +1357,21 @@
         {
           "kind": "app",
           "text": "Launch dev.studio149.weft (heap 128 KiB)",
-          "time": 1796342151254,
-          "at": 1796342151254
+          "time": 1796411376827,
+          "at": 1796411376827
         },
         {
           "kind": "info",
           "text": "dev.studio149.weft [JsLocalStorage] Failed to open file: \"/ext/apps_data/jsrunner/dev.studio149.weft.localstorage.json\".",
-          "time": 1796342151275,
-          "at": 1796342151275,
+          "time": 1796411376864,
+          "at": 1796411376864,
           "note": "no saved data yet: the app's first launch, this is normal"
         },
         {
           "kind": "app",
-          "text": "App dev.studio149.weft exited: finished; heap peak 84.2 of 128 KiB",
-          "time": 1796342171401,
-          "at": 1796342171401
+          "text": "App dev.studio149.weft exited: finished; heap peak 80.7 of 128 KiB",
+          "time": 1796411396943,
+          "at": 1796411396943
         }
       ]
     },
@@ -1372,8 +1384,8 @@
         {
           "kind": "app",
           "text": "Launch dev.studio149.weft (heap 128 KiB)",
-          "time": 1796342172302,
-          "at": 1796342172302
+          "time": 1796411397858,
+          "at": 1796411397858
         }
       ]
     },
@@ -1386,14 +1398,14 @@
         {
           "kind": "app",
           "text": "Launch dev.studio149.weft (heap 128 KiB)",
-          "time": 1796342172302,
-          "at": 1796342172302
+          "time": 1796411397858,
+          "at": 1796411397858
         },
         {
           "kind": "app",
-          "text": "App dev.studio149.weft exited: finished; heap peak 84.9 of 128 KiB",
-          "time": 1796342216530,
-          "at": 1796342216530
+          "text": "App dev.studio149.weft exited: finished; heap peak 81.5 of 128 KiB",
+          "time": 1796411442127,
+          "at": 1796411442127
         }
       ]
     },
@@ -1406,8 +1418,8 @@
         {
           "kind": "app",
           "text": "Launch dev.studio149.weft (heap 128 KiB)",
-          "time": 1796342217422,
-          "at": 1796342217422
+          "time": 1796411443078,
+          "at": 1796411443078
         }
       ]
     },
@@ -1420,24 +1432,59 @@
         {
           "kind": "app",
           "text": "Launch dev.studio149.weft (heap 128 KiB)",
-          "time": 1796342217422,
-          "at": 1796342217422
+          "time": 1796411443078,
+          "at": 1796411443078
         },
         {
           "kind": "app",
-          "text": "App dev.studio149.weft exited: finished; heap peak 82.6 of 128 KiB",
-          "time": 1796342221612,
-          "at": 1796342221612
+          "text": "App dev.studio149.weft exited: finished; heap peak 79.6 of 128 KiB",
+          "time": 1796411447270,
+          "at": 1796411447270
+        }
+      ]
+    },
+    "damaged-storage-relaunch": {
+      "launched": true,
+      "exited": null,
+      "crashed": false,
+      "errors": [],
+      "lines": [
+        {
+          "kind": "app",
+          "text": "Launch dev.studio149.weft (heap 128 KiB)",
+          "time": 1796411448075,
+          "at": 1796411448075
+        }
+      ]
+    },
+    "damaged-storage-back-exit": {
+      "launched": true,
+      "exited": "finished",
+      "crashed": false,
+      "errors": [],
+      "lines": [
+        {
+          "kind": "app",
+          "text": "Launch dev.studio149.weft (heap 128 KiB)",
+          "time": 1796411448075,
+          "at": 1796411448075
+        },
+        {
+          "kind": "app",
+          "text": "App dev.studio149.weft exited: finished; heap peak 79.5 of 128 KiB",
+          "time": 1796411448907,
+          "at": 1796411448907
         }
       ]
     }
   },
   "passed": true,
   "appId": "dev.studio149.weft",
+  "appVersion": "1.0.1",
   "package": {
     "file": "dist/dev.studio149.weft.tgz",
-    "bytes": 10336,
-    "sha256": "dcd7ca41da7f7d73f36e520a22179ecd94a223d81aa68d4b1454640b4e8ec90a"
+    "bytes": 11212,
+    "sha256": "9d5a5bcc78356dc02e5eb3d7637354cd4f18ea25a1b565ab0131c0c15fff63ee"
   },
   "apiReported": "27.16.0",
   "deviceStatus": {
@@ -1464,7 +1511,7 @@
     "system": {
       "api_semver": "27.16.0",
       "uptime": "00d 00h 00m 00s",
-      "boot_time": 1796342150,
+      "boot_time": 1796411375,
       "auto_update_enabled": false
     },
     "power": {

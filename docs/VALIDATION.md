@@ -1,4 +1,4 @@
-# Weft 1.0.0 release candidate
+# Weft 1.0.1 release candidate
 
 Verified **4 December 2026 (Europe/Berlin)**. Machine-readable evidence timestamps use UTC.
 
@@ -8,19 +8,19 @@ The first release implements the woven renderer, named threads, clear progress a
 
 | Check | Observed result |
 | --- | --- |
-| Focused tests | **21 passed** across the composition, renderer, draw acknowledgements, save failures and lifecycle |
+| Focused tests | **24 passed** across the composition, renderer, draw acknowledgements, save failures and lifecycle |
 | TypeScript | Passed |
-| Direct official build | Passed; installable archive **10,336 bytes** |
-| Native emulator acceptance | **37 passed**, including both bounds, auto-stop/resume, palette preservation and malformed-save recovery |
+| Direct official build | Passed; installable archive **11,212 bytes** |
+| Native emulator acceptance | **40 passed**, including both bounds, auto-stop/resume, palette preservation and malformed-save recovery |
 | Native screenshots | **18 front/rear pairs** passed the pinned emulator PNG checker |
-| App lifecycle | Three clean `finished` exits; zero errors or crashes |
-| Peak heap | **84.2, 84.9 and 82.6 KiB**, within the default **128 KiB** |
-| Local catalog preflight | **54 passed, zero failures, zero warnings**; five applicable checks need catalog/PR context |
+| App lifecycle | Four clean `finished` exits; zero errors or crashes |
+| Peak heap | **80.7, 81.5, 79.6 and 79.5 KiB**, within the default **128 KiB** |
+| Local catalog preflight | See the [post-push preflight](https://github.com/Studio-149/Weft/blob/main/docs/catalog-preflight.json) for the exact public commit |
 | Physical Bar | Not tested in this release preparation |
 
-Evidence: [native report](emulator/report.json) · [runtime log](emulator/logs.json) · [passing release CI](https://github.com/Studio-149/Weft/actions/runs/47232690676). The tested public source is [`4877dff`](https://github.com/Studio-149/Weft/commit/4877dffdd35a74b8cd8e4d88095395996c727bc8); its post-push [local preflight](catalog-preflight.json) also passed. The local preflight used the pinned emulator's rules snapshot; the live catalog guidance was also reviewed. The catalog performs its own source build and moderation.
+[Native report](emulator/report.json) · [Runtime log](emulator/logs.json) · [Tested public source and latest CI](https://github.com/Studio-149/Weft/blob/main/docs/SUBMISSION.md). The local emulator's catalog snapshot dates from 12 November. The Weft manifest and rebuilt package were also checked with the catalog's 4 December tools.
 
-The final tested archive SHA-256 is `dcd7ca41da7f7d73f36e520a22179ecd94a223d81aa68d4b1454640b4e8ec90a`. Generated build output is excluded from Git. The candidate's public source pin and prepared manifest belong in [SUBMISSION.md](SUBMISSION.md).
+The archive installed in this recorded emulator run had SHA-256 is `9d5a5bcc78356dc02e5eb3d7637354cd4f18ea25a1b565ab0131c0c15fff63ee`. Generated build output is excluded from Git. The candidate's public source pin and prepared manifest belong in [SUBMISSION.md](SUBMISSION.md).
 
 ## Native behavior exercised
 
@@ -40,11 +40,16 @@ The test installed the built package in a fresh disposable official emulator and
 | All three palettes | Recoloured the same composition without changing its stored thread indices |
 | Full unwind and surplus reverse input | Clamped at **0** without further changes |
 | Malformed composition value | Recovered to the initial empty loom, accepted a new column and saved a valid record |
-| Exit | All three sessions finished cleanly |
+| Damaged firmware storage file | Firmware recreated an empty data store on launch before any button press |
+| Exit | All four sessions finished cleanly |
 
 The malformed fixture was written only after the screenshot compositions had been created and captured. It changed only Weft's local-save file in the disposable test emulator, while the app was stopped. No real device, desktop trust records, emulator protection or firmware source was modified.
 
 The first fresh launch's missing-local-storage-file informational message is normal; the official log parser classifies it accordingly.
+
+## Package and catalog assets
+
+The official builder bundles the BUSY SDK and openapi-fetch. The packaged `resources/THIRD-PARTY-NOTICES.txt` contains the MIT terms and credits Studio 149, the BUSY starter, Flipper FZCO and Drew Powers. The current catalog packaging code retained that resource byte-for-byte, validated the JavaScript imports, accepted both original launcher icons and processed all five selected native screenshots. All four control descriptions passed the 4 December catalog manifest checks.
 
 ## Storage and drawing failure tests
 
@@ -55,8 +60,8 @@ Deterministic tests exercise actual runtime-controller and presentation code wit
 - Automatic weaving waits for slow painting rather than adding hidden overdue columns.
 - Quiet input coalesces flash writes, and automatic weaving saves on a deliberate pause.
 - Failed saves keep the composition in memory, show UNSAVED and wait for deliberate retry. Repeated failed Back retries keep the menu open; a successful retry saves and exits.
-- An unread saved composition survives palette browsing and ordinary exit. The explicitly labelled New weave action can start a replacement.
-- Draw failures use bounded backoff. Exit clears timers/listeners and prevents stale completion callbacks from queuing new frames.
+- When the injected read function throws, the app shows LOAD FAILED and suppresses writes while browsing. New weave starts a replacement. The stock firmware can recreate its own damaged file and return an empty value. In that case Weft opens an empty loom.
+- A failed idle draw retries at one-second intervals. A lost acknowledgement invalidates the display cache so an immediate undo restores the correct device frame. Automatic weaving waits through recovery, and exit cancels the pending retry.
 - Ordinary buttons act on `short`; manual wheel input pauses auto.
 
 These are controlled unit-test failures, not claims that the physical Bar's flash or display transport was fault-injected. The native run separately checks the actual app lifecycle and malformed-data recovery.
@@ -101,6 +106,6 @@ npm run smoke
 
 ## History and remaining review
 
-The [0.1.0 baseline record](https://github.com/Studio-149/Weft/blob/f646fa8d61e4e68e8195db2a87558ba3a50b7bdc/docs/VALIDATION.md) preserves the earlier six model tests, 21 native checks and coarse checker renderer. Version 1.0.0 retains that composition format and controls.
+The [0.1.0 baseline record](https://github.com/Studio-149/Weft/blob/f646fa8d61e4e68e8195db2a87558ba3a50b7bdc/docs/VALIDATION.md) preserves the earlier six model tests, 21 native checks and coarse checker renderer. Version 1.0.1 retains that composition format and controls.
 
 Remaining product feedback is a physical review of colour, legibility at normal viewing distance, wheel feel and the 500 ms automatic cadence. The official emulator establishes the functional evidence above; it does not measure those physical qualities. Follow [FIRST-TASK.md](FIRST-TASK.md) for a focused continuation and [SUBMISSION.md](SUBMISSION.md) for the actual catalog-entry state.
