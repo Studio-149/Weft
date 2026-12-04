@@ -237,7 +237,7 @@ if (command === 'serve') {
     const beforePreview = await getText(server.url, `/api/storage/read?path=${encodeURIComponent(`/ext/apps_data/jsrunner/${manifest.id}.localstorage.json`)}`);
     await press('ok');
     const originalPreview = await capture('24-original-preview', false);
-    check('Choosing a palette opens a full pattern preview, not a canvas', !originalPreview.front.equals(menu.front));
+    check('Choosing a palette opens the split pattern card, not a canvas', !originalPreview.front.equals(menu.front));
     await press('back');
     check('Back from the first pattern picker returns to the palette without creating a save',
       menu.front.equals((await readFrames()).front)
@@ -488,9 +488,10 @@ if (command === 'serve') {
     const originalDrawnFrame = (await readFrames()).front;
     await press('back'); await press('down'); await press('ok'); await press('up');
     const rugPreview = await capture('22-diamond-rug-preview', false);
-    check('Diamond Rug preview uses the full height and differs from the original drawing',
-      !rugPreview.front.equals(originalDrawnFrame) && rugPreview.front[0] + rugPreview.front[1] + rugPreview.front[2] > 0
-      && rugPreview.front.slice(-3).some(c => c > 0));
+    const lit = (frame, x, y) => frame.subarray((y * 72 + x) * 3, (y * 72 + x + 1) * 3).some(v => v > 0);
+    check('Diamond Rug uses the shared card split with a full-height swatch at right',
+      !rugPreview.front.equals(originalDrawnFrame) && !lit(rugPreview.front, 35, 0)
+      && lit(rugPreview.front, 36, 0) && lit(rugPreview.front, 71, 15));
     await press('back');
     check('Cancelling pattern preview leaves the existing drawing unchanged',
       JSON.stringify(await savedComposition('pattern-cancelled')) === JSON.stringify(afterAuto));
@@ -522,7 +523,7 @@ if (command === 'serve') {
     await press('ok'); await press('up', 2);
     const herringbonePreview = await capture('25-herringbone-preview', false);
     await press('ok');
-    check('Herringbone is an edge-to-edge preview but starts a separate blank drawing',
+    check('Herringbone has a distinct preview card and starts a separate blank drawing',
       !herringbonePreview.front.equals(rugPreview.front) && await seesFront(empty.front, 'fail-herringbone-open'));
     await press('up', 9); await wait(1250);
     const herringboneDrawing = await capture('26-herringbone-drawing', false);

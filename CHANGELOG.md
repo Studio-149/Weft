@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.1 — Matching picker cards
+
+- The pattern picker uses the palette picker layout: name and dots at left,
+  woven swatch at right. The drawing still uses the entire front display.
+
 ## 0.8.0 — Full-pattern picker
 
 - Choose a palette first, then browse four full-screen pattern previews.

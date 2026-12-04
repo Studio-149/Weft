@@ -4,12 +4,13 @@
 
 A small pixel loom for BUSY Bar, by **Studio 149**. Turn the wheel to weave a ribbon of light, unwind it, and choose the colour of the next thread. Keep one piece on your desk and return to it later.
 
-**Current work:** 0.8.0 playtest build. Weft remains on 0.x for device testing. Version 1.0.0 is reserved for the competition submission; no entry or release has been made. The [validation record](docs/VALIDATION.md) identifies the exact build, native emulator evidence and remaining physical-device checks. [Submission status](docs/SUBMISSION.md) is recorded separately; Weft has not been published in the catalog.
+**Current work:** 0.8.1 playtest build. Weft remains on 0.x for device testing. Version 1.0.0 is reserved for the competition submission; no entry or release has been made. The [validation record](docs/VALIDATION.md) identifies the exact build, native emulator evidence and remaining physical-device checks. [Submission status](docs/SUBMISSION.md) is recorded separately; Weft has not been published in the catalog.
 
 ## Three palettes, four patterns, twelve drawing slots
 
 Pick a palette, then use the wheel to preview **Original, Diamond Rug, Herringbone
-or Patchwork**. The preview uses the whole front display; the rear shows the name.
+or Patchwork**. Like the palette picker, it shows the name and position on the left
+and a swatch on the right. The opened drawing keeps the full display.
 Each palette and pattern has its own drawing. A combination you've never opened
 starts blank, and the Bar remembers the last pattern used in each palette.
 Existing Original and Diamond Rug drawings stay where they were.

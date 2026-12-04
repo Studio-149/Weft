@@ -97,7 +97,7 @@ function darkened(hex: string): string {
 }
 
 /** One native XPM2, with at most 14 colours and exactly 72×16 pixels. */
-export function weaveBitmap(state: Composition, menu: boolean): string {
+export function weaveBitmap(state: Composition, menu: boolean, picker: { index: number; count: number } = { index: state.palette, count: PALETTES.length }): string {
   const palette = PALETTES[state.palette];
   const textured = state.pattern !== undefined;
   const pixel = state.pattern === "rug" ? diamondPixel : state.pattern === "herringbone" ? herringbonePixel
@@ -114,8 +114,8 @@ export function weaveBitmap(state: Composition, menu: boolean): string {
     for (let x = 0; x < WIDTH; x += 1) {
       if (menu) {
         if (x >= 36) { const i = x - 36; row += pixel(i, y, state.columns[i] ?? state.thread); }
-        else if (y >= 13 && y <= 14 && x >= 3 && x <= 22 && (x - 3) % 8 < 4) {
-          row += Math.floor((x - 3) / 8) === state.palette ? "0" : ":";
+        else if (y >= 13 && y <= 14 && x >= 3 && x < 3 + picker.count * 8 && (x - 3) % 8 < 4) {
+          row += Math.floor((x - 3) / 8) === picker.index ? "0" : ":";
         } else row += ".";
       } else if (x < state.columns.length) {
         row += pixel(x, y, state.columns[x]);

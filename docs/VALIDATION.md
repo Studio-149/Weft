@@ -1,5 +1,16 @@
 # Weft validation
 
+## 0.8.1 matching picker cards
+
+The pattern picker now uses the palette card layout: a left label and four
+indexed dots, plus a right swatch. On the exact installed archive, 36 focused
+tests, typecheck, official build and native pattern checks passed. The native
+captures verify legibility and that the second line does not overlap the dots:
+[Original](emulator/081-picker-original.png), [Diamond Rug](emulator/081-picker-diamond-rug.png),
+[Herringbone](emulator/081-picker-herringbone.png), and [Patchwork](emulator/081-picker-patchwork.png).
+Opening a card still gives a full-screen drawing and uses the existing save
+key. The physical installation preserved all drawing data and audio settings.
+
 ## 0.8.0 palette → pattern → drawing
 
 The palette picker now opens a second wheel picker. The front previews the

@@ -70,3 +70,22 @@ test("first-use cue is on the front and disappears when drawing starts", () => {
   turn(state, -1);
   assert.match(JSON.stringify(caption()), /TURN TO DRAW/);
 });
+
+test("pattern cards share the palette layout and show four correctly indexed dots", () => {
+  const cases = [["original","ORIGINAL"," "], ["rug","DIAMOND","RUG"],
+    ["herringbone","HERRING","BONE"], ["patchwork","PATCH","WORK"]] as const;
+  const state = {...newComposition(), columns: [2,2]};
+  for (const [i,[pattern,top,bottom]] of cases.entries()) {
+    const card = frame(state, "pattern", false, "saved", 0, false, 0, pattern);
+    const title = card.find(e => e.id === "front-title");
+    const sub = card.find(e => e.id === "front-subtitle");
+    assert.ok(title?.type === "text" && title.text === top && title.x === 2 && title.align === "top_left");
+    assert.ok(sub?.type === "text" && sub.text === bottom && sub.x === 2 && sub.y === 6);
+    const image = card.find(e => e.id === "weave");
+    assert.ok(image?.type === "xpmbitmap");
+    const rows = image.data.split("\n").slice(-16);
+    assert.ok(rows.slice(0,13).every(row=>row.slice(0,36)===".".repeat(36)));
+    assert.deepEqual([3,11,19,27].map(x=>rows[13][x]),cases.map((_,j)=>i===j?"0":":"));
+    assert.deepEqual(state.columns,[2,2]);
+  }
+});
