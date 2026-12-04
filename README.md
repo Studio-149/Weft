@@ -4,7 +4,7 @@
 
 A small pixel loom for BUSY Bar, by **Studio 149**. Turn the wheel to weave a ribbon of light, unwind it, and choose the colour of the next thread. Keep one piece on your desk and return to it later.
 
-**Current work:** 1.1.0 first-use improvement. The prepared catalog submission still identifies the separate 1.0.0 source pin. The [validation record](docs/VALIDATION.md) identifies the exact build, native emulator evidence and remaining physical-device checks. [Submission status](docs/SUBMISSION.md) is recorded separately; Weft has not been published in the catalog.
+**Current work:** 0.2.0 first-use improvement. Weft remains on 0.x for device testing. Version 1.0.0 is reserved for the competition submission; no entry or release has been made. The [validation record](docs/VALIDATION.md) identifies the exact build, native emulator evidence and remaining physical-device checks. [Submission status](docs/SUBMISSION.md) is recorded separately; Weft has not been published in the catalog.
 
 ## Three palettes, one composition
 

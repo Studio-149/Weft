@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.1.0 — clearer first use
+## 0.2.0 — clearer first use
 
 - Added a Draw-first menu and an on-device `TURN TO DRAW` cue.
 - Separated Palette from New Drawing, which asks before replacing the current save.

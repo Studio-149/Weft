@@ -1,6 +1,6 @@
 # Weft validation
 
-## 1.1.0 first-use update
+## 0.2.0 first-use update
 
 The installed 1.0.0 playtest showed that a user could watch Auto without
 understanding how to draw or where to start over. The new flow puts a cue on

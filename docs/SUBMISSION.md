@@ -1,5 +1,8 @@
 # Catalog and contest preparation
 
+**Release gate:** Weft remains on 0.x during private device testing. Reserve 1.0.0 for the competition submission. The 1.0.0 pin below is a historical preparation artifact, not approval to submit it. Refresh the source pin and screenshots after the final candidate is selected.
+
+
 Updated **4 December 2026 (Europe/Berlin)**.
 
 | Item | Candidate |
