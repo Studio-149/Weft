@@ -7,10 +7,17 @@ Updated **4 December 2026 (Europe/Berlin)**.
 | Application | Weft |
 | App ID | `dev.studio149.weft` |
 | Source repository | [Studio-149/Weft](https://github.com/Studio-149/Weft) |
-| Intended first version | 1.0.0 |
+| Tested first version | 1.0.0 |
+| Tested source | [`4877dffdd35a74b8cd8e4d88095395996c727bc8`](https://github.com/Studio-149/Weft/commit/4877dffdd35a74b8cd8e4d88095395996c727bc8) |
 | Category | `art` |
 | License | MIT |
-| Current submission state | Prepared locally; no Weft catalog PR or competition entry has been opened |
+| Current submission state | Manifest and PR draft prepared; no Weft catalog PR or competition entry has been opened |
+
+## Candidate verification
+
+The tested public source passed **21 focused tests**, **37 native emulator checks**, and the official local preflight with **54 passes, zero failures and zero warnings**. Its [GitHub CI run passed](https://github.com/Studio-149/Weft/actions/runs/47232690676) from a fresh checkout. See the [native validation record](VALIDATION.md) and [post-push local preflight result](catalog-preflight.json). Five applicable checks require the catalog PR or its own build/review context.
+
+The [prepared manifest](catalog-manifest.yml) pins that exact public source. Copy it to `applications/dev.studio149.weft/manifest.yml` in a future catalog PR. It references the three native front images and two rear images already present at the pinned commit. Later maintainer-documentation commits do not require changing this tested application pin.
 
 ## Prepared materials
 
@@ -20,7 +27,7 @@ Updated **4 December 2026 (Europe/Berlin)**.
 - [VALIDATION.md](VALIDATION.md) records the exact source version, commands, emulator and evidence actually checked. Read it before choosing the source commit.
 - [CATALOG-PR.md](CATALOG-PR.md) is an unsubmitted PR-description draft with the AI disclosure and author checklist.
 
-A concrete catalog manifest must point to the final, tested public commit and its actual screenshots. No placeholder source SHA is used in this repository. When the source is committed and pushed, generate the local submission bundle using the pinned official emulator CLI, verify its full SHA against GitHub and review the resulting manifest before opening a PR.
+The pinned official emulator CLI generated the local submission bundle after the tested candidate was pushed. Its source origin, full SHA and screenshot paths were checked against that public commit. The maintained manifest above is ready for review; the tool did not open a PR.
 
 ## Verification and local preflight
 

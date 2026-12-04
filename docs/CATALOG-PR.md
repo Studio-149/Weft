@@ -2,7 +2,7 @@
 
 Suggested title: **Add Weft — a pixel loom for BUSY Bar**
 
-This draft is stored for review. It is not a submission or an author attestation. Resolve the final source SHA and testing evidence, then complete the checklist from the user's session authorization and actual results before posting.
+This draft is stored for review. It is not a submission or an author attestation. The [prepared manifest](catalog-manifest.yml) pins tested source `4877dffdd35a74b8cd8e4d88095395996c727bc8`. Complete the checklist from the user's session authorization and actual results before posting.
 
 ---
 
@@ -13,6 +13,14 @@ Weft turns the BUSY Bar wheel into a small pixel loom. Weave and unwind a finite
 This first release belongs in **Art**. It works offline, uses the default 128 KiB heap and needs no account or external service. The rear display provides palette, thread, progress and control feedback.
 
 The source, license, lockfile, original icons and real native screenshots are in [Studio-149/Weft](https://github.com/Studio-149/Weft). The submission manifest pins the exact tested source commit. The [validation record](https://github.com/Studio-149/Weft/blob/main/docs/VALIDATION.md) distinguishes official-emulator evidence from physical-device review.
+
+# Verification
+
+- 21 focused tests, TypeScript checking and direct official build passed.
+- 37 native checks passed on the official emulator with stock firmware 1.5.1 / API 27.16.0, including exact wheel history, both boundaries, auto-stop/resume, palette preservation, persistence and malformed-save recovery.
+- Local catalog preflight: 54 passes, zero failures and zero warnings.
+- Fresh [GitHub CI passed](https://github.com/Studio-149/Weft/actions/runs/47232690676).
+- Physical-device colour and wheel feel have not been tested.
 
 # Author checklist
 

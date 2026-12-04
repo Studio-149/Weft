@@ -18,7 +18,7 @@ The first release implements the woven renderer, named threads, clear progress a
 | Local catalog preflight | **54 passed, zero failures, zero warnings**; five applicable checks need catalog/PR context |
 | Physical Bar | Not tested in this release preparation |
 
-Evidence: [native report](emulator/report.json) · [runtime log](emulator/logs.json) · [GitHub Actions](https://github.com/Studio-149/Weft/actions). The local preflight used the pinned emulator's rules snapshot; the live catalog guidance was also reviewed. The catalog performs its own source build and moderation.
+Evidence: [native report](emulator/report.json) · [runtime log](emulator/logs.json) · [passing release CI](https://github.com/Studio-149/Weft/actions/runs/47232690676). The tested public source is [`4877dff`](https://github.com/Studio-149/Weft/commit/4877dffdd35a74b8cd8e4d88095395996c727bc8); its post-push [local preflight](catalog-preflight.json) also passed. The local preflight used the pinned emulator's rules snapshot; the live catalog guidance was also reviewed. The catalog performs its own source build and moderation.
 
 The final tested archive SHA-256 is `dcd7ca41da7f7d73f36e520a22179ecd94a223d81aa68d4b1454640b4e8ec90a`. Generated build output is excluded from Git. The candidate's public source pin and prepared manifest belong in [SUBMISSION.md](SUBMISSION.md).
 
