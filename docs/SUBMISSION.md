@@ -10,11 +10,16 @@ and review state. A PR update does not itself publish the app.
 - [Catalog listing](../CATALOG.md), [metadata](../catalog.json), and [native screenshots](../screenshots) describe the four-pattern build.
 - The [author declarations already submitted](https://github.com/busy-app/busy-apps-catalog/pull/326) are kept on the existing PR.
 
+## Review as of 5 December 2026
+
+[PR #326](https://github.com/busy-app/busy-apps-catalog/pull/326) is open. The [catalog bot](https://github.com/busy-app/busy-apps-catalog/pull/326#issuecomment-7422031528) reported 12 manifest, 22 build, 22 package and 6 catalog checks passing. Its warning asks a moderator to verify the entrant’s write access to Studio 149’s source repository. The PR already links [btutal’s commit on the app’s main branch](https://github.com/Studio-149/Weft/commit/65ab5e5d98e03b690cd8c5bd25adde8789c40db5) as evidence for that review.
+
 ## Reproduce the release checks
 
 Use Node 24 and the pinned tools in [Development](DEVELOPMENT.md):
 
 ```sh
+export WEFT_EMULATOR_DIR="${WEFT_EMULATOR_DIR:-${WEFT_TOOLS_DIR:-$HOME/.cache/studio149-weft}/emulator}"
 bash scripts/dev-setup.sh
 npm test
 npm run typecheck
