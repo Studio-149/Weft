@@ -1,4 +1,4 @@
-# Weft catalog submission
+# Weft catalog submission and publication
 
 [Catalog PR #326](https://github.com/busy-app/busy-apps-catalog/pull/326) is
 Studio 149’s Art entry for Weft (`dev.studio149.weft`, MIT). Version 1.0.2
@@ -10,9 +10,18 @@ and review state. A PR update does not itself publish the app.
 - [Catalog listing](../CATALOG.md), [metadata](../catalog.json), and [native screenshots](../screenshots) describe the four-pattern build.
 - The [author declarations already submitted](https://github.com/busy-app/busy-apps-catalog/pull/326) are kept on the existing PR.
 
-## Review as of 5 December 2026
+## Publication — 7 December 2026
 
-[PR #326](https://github.com/busy-app/busy-apps-catalog/pull/326) is open. The [catalog bot](https://github.com/busy-app/busy-apps-catalog/pull/326#issuecomment-7422031528) reported 12 manifest, 22 build, 22 package and 6 catalog checks passing. Its warning asks a moderator to verify the entrant’s write access to Studio 149’s source repository. The PR already links [btutal’s commit on the app’s main branch](https://github.com/Studio-149/Weft/commit/65ab5e5d98e03b690cd8c5bd25adde8789c40db5) as evidence for that review.
+The moderator approved [PR #326](https://github.com/busy-app/busy-apps-catalog/pull/326#pullrequestreview-6222379619), which merged at 13:47:30 UTC (14:47:30 CET). The [official publication receipt](https://github.com/busy-app/busy-apps-catalog/pull/326#issuecomment-7484051474) followed at 13:48:26 UTC (14:48:26 CET), confirming publication of Weft 1.0.2 from the unchanged submitted source pin `893ae1fb7d94750142ea8dd498eb2f64306a782b`.
+
+- [BUSY Catalog listing](https://apps.busy.app/apps/dev.studio149.weft) · [Official Catalog API record](https://cloud.busy.app/api/catalog/v1/applications/dev.studio149.weft)
+- [Public Threads contest demo](https://www.threads.com/@btutal/post/DgpoSHwiD9x) — linked by the entrant in [the PR on 7 December](https://github.com/busy-app/busy-apps-catalog/pull/326#issuecomment-7484965523). The URL is sourced from that public author comment; independent playback of the video is not established by this record.
+
+Contest participation remains selected. The hosted report's organization write-access warning is historical review evidence, not an outstanding publication blocker. Keep the published source and native assets immutable; later documentation-only commits do not change the published package. No version bump or new submission is needed for this record.
+
+## Historical review — 5 December 2026
+
+At that review snapshot, [PR #326](https://github.com/busy-app/busy-apps-catalog/pull/326) was open. The [catalog bot](https://github.com/busy-app/busy-apps-catalog/pull/326#issuecomment-7422031528) reported 12 manifest, 22 build, 22 package and 6 catalog checks passing. Its warning asks a moderator to verify the entrant’s write access to Studio 149’s source repository. The PR already links [btutal’s commit on the app’s main branch](https://github.com/Studio-149/Weft/commit/65ab5e5d98e03b690cd8c5bd25adde8789c40db5) as evidence for that review.
 
 ## Reproduce the release checks
 
@@ -32,4 +41,4 @@ full 72-column drawings in all four patterns and captures both displays.
 From a clean checkout, `npm run catalog:prepare` writes the one-file catalog submission and PR template to `submission/`. Source and native screenshots are pinned together in this repository. The checked-in [manifest snapshot](catalog-manifest.yml) records the last synchronized upstream pin.
 
 The [contest deadline](https://busy.app/pages/terms-of-js-apps-contest) is
-December 7 at 23:59 UTC. Catalog approval and publication remain with BUSY.
+December 7 at 23:59 UTC. Weft was published before that cutoff. Contest judging and results are separate from publication.

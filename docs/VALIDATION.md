@@ -1,5 +1,9 @@
 # Weft validation
 
+## Publication evidence — 7 December 2026
+
+The published four-pattern 1.0.2 release is the same [verified source](https://github.com/Studio-149/Weft/commit/893ae1fb7d94750142ea8dd498eb2f64306a782b) exercised by the 44 focused and 83 native checks below. [PR #326](https://github.com/busy-app/busy-apps-catalog/pull/326) merged at 13:47:30 UTC; the [publication receipt](https://github.com/busy-app/busy-apps-catalog/pull/326#issuecomment-7484051474) confirms publication at 13:48:26 UTC. All 62 hosted technical checks passed. The [public Threads demo](https://www.threads.com/@btutal/post/DgpoSHwiD9x) is recorded in [the entrant's PR comment](https://github.com/busy-app/busy-apps-catalog/pull/326#issuecomment-7484965523). These are publication and demo references, not additional physical-device or runtime test results. Earlier validation observations below are retained as dated history.
+
 ## Four-pattern integration on main
 
 On 4 December 2026, 44 focused tests, typechecking, and all 83 official

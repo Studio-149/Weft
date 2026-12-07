@@ -4,7 +4,7 @@
 
 A small pixel loom for BUSY Bar, by **Studio 149**. Turn the wheel to weave a ribbon of light, unwind it, and choose the colour of the next thread. Keep a separate drawing for each palette and pattern, and return to any of them later.
 
-**Weft 1.0.2** is the four-pattern Art entry in [catalog PR #326](https://github.com/busy-app/busy-apps-catalog/pull/326). See [validation](docs/VALIDATION.md) and [submission status](docs/SUBMISSION.md).
+**Weft 1.0.2 is published** in the BUSY Bar Catalog (Art) since 7 December 2026. [Get Weft](https://apps.busy.app/apps/dev.studio149.weft) · [Threads demo](https://www.threads.com/@btutal/post/DgpoSHwiD9x) · [Publication receipt](https://github.com/busy-app/busy-apps-catalog/pull/326#issuecomment-7484051474). See [validation](docs/VALIDATION.md) and [release record](docs/SUBMISSION.md).
 
 ## Three palettes, four patterns, twelve drawing slots
 

@@ -1,6 +1,8 @@
 # Changelog
 
-## 1.0.2 — Four-pattern catalog candidate
+## 1.0.2 — Four-pattern release (published 7 December 2026)
+
+[Catalog publication receipt](https://github.com/busy-app/busy-apps-catalog/pull/326#issuecomment-7484051474) · [Threads demo](https://www.threads.com/@btutal/post/DgpoSHwiD9x). The published source remains `893ae1fb7d94750142ea8dd498eb2f64306a782b`; publication documentation does not introduce a new application version.
 
 - Brings the tested draw-first experience to the catalog entry: four patterns, three palettes, and twelve separate local drawings.
 - Includes synchronized optional stitch, motif-lock, colour-change and undo audio, plus checkpointed Auto.

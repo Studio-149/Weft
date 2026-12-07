@@ -1,6 +1,6 @@
 # First-release follow-up
 
-The four-pattern Weft 1.0.2 entry is under review in [catalog PR #326](https://github.com/busy-app/busy-apps-catalog/pull/326). Inspect the current [validation record](VALIDATION.md) before making changes. Preserve completed functionality and the app's public identity.
+The four-pattern Weft 1.0.2 entry was published on 7 December 2026 in [catalog PR #326](https://github.com/busy-app/busy-apps-catalog/pull/326). Keep the published pin unchanged; new runtime releases require a separate decision and a newer version. Inspect the current [validation record](VALIDATION.md) before making changes. Preserve completed functionality and the app's public identity.
 
 ## Ready-to-use prompt
 
@@ -29,7 +29,8 @@ Update the validation and changelog with observed evidence.
 Before submission or an update, read the live catalog guidance and the current
 submission record. Use real native screenshots and a tested public source SHA.
 Follow the user's current session authorization for external actions. Continue an
-existing entry when appropriate rather than creating duplicate submissions.
+existing published app identity with a new, higher version when authorized; never
+rewrite the published source or reopen the merged first-release PR.
 ```
 
 ## Physical review
